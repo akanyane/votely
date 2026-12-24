@@ -1,7 +1,6 @@
 /**
- * Cálculos do painel da apuração (/live/painel). Tudo deriva dos dados do
- * TSE; o que é estimativa (votos que faltam, virada possível) é sempre
- * apresentado como tal. Quem venceu só vem do status do próprio TSE.
+ * Cálculos do painel de resultados (/live e /live/1-turno). Tudo deriva dos
+ * dados do TSE. Quem venceu só vem do status do próprio TSE.
  */
 
 import type {
@@ -85,9 +84,6 @@ export type UfPainel = {
   regiao: Regiao
   col: number
   row: number
-  /** Fração das seções totalizadas (0–1) */
-  p: number
-  final: boolean
   aPct: number
   bPct: number
   aV: number
@@ -97,9 +93,6 @@ export type UfPainel = {
   margemPct: number
   margemVotos: number
   lider: Lado | null
-  /** Estimativa de votos válidos que faltam, pelo ritmo das seções */
-  restam: number | null
-  viradaPossivel: boolean
 }
 
 export function ufsPainel(mapa: UfNoMapa[], d: Duelo): UfPainel[] {
@@ -109,8 +102,6 @@ export function ufsPainel(mapa: UfNoMapa[], d: Duelo): UfPainel[] {
     const cb = m.top.find((c) => c.sq === d.b.sq)
     const aV = ca?.votos ?? 0
     const bV = cb?.votos ?? 0
-    const p = m.pctSecoes / 100
-    const restam = m.final ? 0 : p > 0 ? (m.validos * (1 - p)) / p : null
     const margemVotos = Math.abs(aV - bV)
     return {
       uf: m.uf,
@@ -118,8 +109,6 @@ export function ufsPainel(mapa: UfNoMapa[], d: Duelo): UfPainel[] {
       regiao,
       col,
       row,
-      p,
-      final: m.final,
       aPct: ca?.pct ?? 0,
       bPct: cb?.pct ?? 0,
       aV,
@@ -129,8 +118,6 @@ export function ufsPainel(mapa: UfNoMapa[], d: Duelo): UfPainel[] {
       margemPct: Math.abs((ca?.pct ?? 0) - (cb?.pct ?? 0)),
       margemVotos,
       lider: aV === bV ? null : aV > bV ? 'a' : 'b',
-      restam,
-      viradaPossivel: !m.final && (restam === null || margemVotos < restam),
     }
   })
 }
@@ -143,20 +130,14 @@ export function porRegiao(ufs: UfPainel[]) {
     const bV = rs.reduce((s, u) => s + u.bV, 0)
     const validos = rs.reduce((s, u) => s + u.validos, 0)
     const comp = rs.reduce((s, u) => s + u.comparecimento, 0)
-    // Comparecimento esperado da região, projetado pelo % de seções de cada UF
-    const esperado = rs.reduce(
-      (s, u) => s + (u.p > 0 ? u.comparecimento / u.p : 0),
-      0,
-    )
     return {
       regiao,
       ufs: rs.map((u) => u.uf),
       aPct: validos ? (aV / validos) * 100 : 0,
       bPct: validos ? (bV / validos) * 100 : 0,
       lider: (aV === bV ? null : aV > bV ? 'a' : 'b') as Lado | null,
-      apurado: esperado ? (comp / esperado) * 100 : 0,
       participacao: total ? (comp / total) * 100 : 0,
-      liderados: {
+      vencidos: {
         a: rs.filter((u) => u.lider === 'a').length,
         b: rs.filter((u) => u.lider === 'b').length,
       },
@@ -164,7 +145,7 @@ export function porRegiao(ufs: UfPainel[]) {
   })
 }
 
-export type TagEvento = 'VIRADA' | 'CONCLUÍDO' | 'APURAÇÃO' | 'NACIONAL'
+export type TagEvento = 'VIRADA' | 'NACIONAL'
 
 export type Evento = { id: string; t: number; tag: TagEvento; texto: string }
 
@@ -192,22 +173,12 @@ export function serie(snaps: Snapshot[], d: Duelo): PontoSerie[] {
   })
 }
 
-/** Marcos nacionais (a cada 10% apurado) e trocas de liderança no histórico */
+/** Trocas de liderança e um ponto a cada 10% apurado, na ordem em que saíram */
 export function eventosDoHistorico(pontos: PontoSerie[], d: Duelo): Evento[] {
   const ev: Evento[] = []
   let marco = 0
   for (let i = 0; i < pontos.length; i++) {
     const x = pontos[i]
-    const novoMarco = Math.floor(x.p / 10) * 10
-    if (novoMarco > marco) {
-      marco = novoMarco
-      ev.push({
-        id: `nac-${marco}`,
-        t: x.t,
-        tag: 'NACIONAL',
-        texto: `Apuração nacional atinge ${marco}% das urnas. Diferença de ${pp(Math.abs(x.a - x.b))} p.p.`,
-      })
-    }
     const ant = pontos[i - 1]
     if (
       ant &&
@@ -219,7 +190,17 @@ export function eventosDoHistorico(pontos: PontoSerie[], d: Duelo): Evento[] {
         id: `vira-${x.t}`,
         t: x.t,
         tag: 'VIRADA',
-        texto: `${nomeCurto(frente)} passa ${nomeCurto(atras)} com ${pp(x.p)}% das urnas apuradas.`,
+        texto: `${nomeCurto(frente)} passou ${nomeCurto(atras)} com ${pp(x.p)}% das urnas apuradas.`,
+      })
+    }
+    const novoMarco = Math.floor(x.p / 10) * 10
+    if (novoMarco > marco) {
+      marco = novoMarco
+      ev.push({
+        id: `nac-${marco}`,
+        t: x.t,
+        tag: 'NACIONAL',
+        texto: `${Math.floor(x.p)}% das urnas apuradas: ${nomeCurto(x.a >= x.b ? d.a : d.b)} à frente por ${pp(Math.abs(x.a - x.b))} p.p.`,
       })
     }
   }

@@ -21,7 +21,7 @@ export function CabecalhoLive({
       <div className="flex items-center gap-3">
         <Selo />
         <div className="text-[22px] font-bold [font-family:var(--font-heading)] [font-stretch:85%]">
-          Votely <span className="text-primary">Live</span>
+          Votely
         </div>
       </div>
       <Pilula to="/">Início</Pilula>

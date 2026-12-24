@@ -13,7 +13,7 @@ export const Route = createFileRoute('/live_/map')({
   }),
   head: () => ({
     meta: [
-      { title: 'Mapa por cidade · Votely Live' },
+      { title: 'Mapa por cidade · Votely' },
       {
         name: 'description',
         content:
@@ -37,7 +37,7 @@ function PaginaMapa() {
             className="flex min-h-12 items-center gap-0.5 pr-2 text-[17px] font-bold text-accent-foreground no-underline hover:opacity-80"
           >
             <ChevronLeftIcon className="size-[22px]" strokeWidth={2.6} />
-            Votely Live
+            Resultados
           </Link>
           {outro && (
             <Link
@@ -50,7 +50,7 @@ function PaginaMapa() {
           )}
         </header>
         <h1 className="text-[28px] leading-[1.15] font-extrabold">
-          Presidente · quem vence em cada cidade
+          Presidente · quem venceu em cada cidade
         </h1>
         {outro && (
           <p className="mt-1 text-[17px] font-bold">
@@ -60,8 +60,7 @@ function PaginaMapa() {
           </p>
         )}
         <p className="mt-1 mb-5 text-[16px] text-pretty text-muted-foreground">
-          Cada cidade tem a cor do partido do candidato mais votado nela na
-          apuração.
+          Cada cidade tem a cor do partido do candidato mais votado nela.
         </p>
         <MapaCidadesBrasil />
         <footer className="mt-10 border-t border-border px-1 pt-6 pb-9 text-[16px] text-muted-foreground">

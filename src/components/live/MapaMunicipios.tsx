@@ -1,32 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { useId, useMemo, useState } from 'react'
-import {
-  apuracaoMunicipiosQuery,
-  malhaQuery,
-  votosMunicipiosQuery,
-} from '@/lib/live/consultas'
+import { malhaQuery, votosMunicipiosQuery } from '@/lib/live/consultas'
+import { corPartido } from '@/lib/live/coresPartidos'
 import { fmtPct, fmtVotos, ordinal } from '@/lib/live/formato'
 import type { CargoLive } from '@/lib/live/tipos'
 import { useTurno } from '@/lib/live/turno'
 import { nomeUf, type UF } from '@/lib/votely'
-import { Barra, Cartao } from './partes'
-
-/** Faixas de % apurado → intensidade da cor primária sobre o fundo da trilha */
-const FAIXAS: { ate: number; mistura: number; rotulo: string }[] = [
-  { ate: 0, mistura: 0, rotulo: '0%' },
-  { ate: 25, mistura: 25, rotulo: 'até 25%' },
-  { ate: 50, mistura: 45, rotulo: 'até 50%' },
-  { ate: 75, mistura: 65, rotulo: 'até 75%' },
-  { ate: 99.999, mistura: 82, rotulo: 'quase lá' },
-  { ate: 100, mistura: 100, rotulo: '100%' },
-]
-
-const cor = (pct: number | undefined) => {
-  const f = FAIXAS.find((x) => (pct ?? 0) <= x.ate) ?? FAIXAS[FAIXAS.length - 1]
-  return f.mistura === 0
-    ? 'var(--track)'
-    : `color-mix(in oklab, var(--primary) ${f.mistura}%, var(--track))`
-}
+import { Cartao } from './partes'
 
 type Props = {
   uf: UF
@@ -39,7 +19,6 @@ type Props = {
 export function MapaMunicipios({ uf, cargo, nomeCargo }: Props) {
   const turno = useTurno()
   const malha = useQuery(malhaQuery(uf))
-  const apuracao = useQuery(apuracaoMunicipiosQuery(uf, turno))
   const idBusca = useId()
 
   const municipios = malha.data?.municipios ?? []
@@ -50,39 +29,55 @@ export function MapaMunicipios({ uf, cargo, nomeCargo }: Props) {
 
   const cidade = useQuery(votosMunicipiosQuery(cargo, uf, turno))
 
-  const a = apuracao.data?.estado === 'ok' ? apuracao.data.dados : null
-  const pct = a?.pct ?? {}
+  // Mais votado de cada cidade, contado por partido
+  const vencedores = useMemo(() => {
+    const m = new Map<string, { cidades: number; nomes: Set<string> }>()
+    for (const [[sq]] of Object.values(cidade.data?.cidades ?? {}).filter(
+      (v) => v.length > 0,
+    )) {
+      const [nome, partido] = cidade.data?.candidatos[sq] ?? ['', '']
+      const v = m.get(partido) ?? { cidades: 0, nomes: new Set() }
+      v.cidades++
+      v.nomes.add(nome)
+      m.set(partido, v)
+    }
+    return [...m]
+      .map(([partido, v], i) => ({
+        partido,
+        ...v,
+        cor: corPartido(partido, i),
+      }))
+      .sort((x, y) => y.cidades - x.cidades)
+  }, [cidade.data])
 
   // 645 caminhos em SP: só redesenha quando os dados mudam, não a seleção
-  const desenho = useMemo(
-    () =>
-      municipios.map(([cd, nome, , d]) =>
-        d ? (
-          // biome-ignore lint/a11y/noStaticElementInteractions: no teclado, a cidade é escolhida pela busca abaixo (645 contornos seriam 645 paradas de Tab)
-          <path
-            key={cd}
-            d={d}
-            fill={cor(pct[cd])}
-            onClick={() => setEscolhida(cd)}
-            className="cursor-pointer stroke-card hover:opacity-80"
-            strokeWidth={0.6}
-            vectorEffect="non-scaling-stroke"
-          >
-            <title>{`${nome}: ${fmtPct(pct[cd] ?? 0)} apurado`}</title>
-          </path>
-        ) : null,
-      ),
-    [municipios, pct],
-  )
+  const desenho = useMemo(() => {
+    const cores = new Map(vencedores.map((v) => [v.partido, v.cor]))
+    return municipios.map(([cd, nome, , d]) => {
+      if (!d) return null
+      const sq = cidade.data?.cidades[cd]?.[0]?.[0]
+      const [venc, partido] = (sq && cidade.data?.candidatos[sq]) || []
+      return (
+        // biome-ignore lint/a11y/noStaticElementInteractions: no teclado, a cidade é escolhida pela busca abaixo (645 contornos seriam 645 paradas de Tab)
+        <path
+          key={cd}
+          d={d}
+          fill={(partido && cores.get(partido)) || 'var(--track)'}
+          onClick={() => setEscolhida(cd)}
+          className="cursor-pointer stroke-card hover:opacity-80"
+          strokeWidth={0.6}
+          vectorEffect="non-scaling-stroke"
+        >
+          <title>{venc ? `${nome}: ${venc} (${partido})` : nome}</title>
+        </path>
+      )
+    })
+  }, [municipios, cidade.data, vencedores])
 
-  if (!malha.data || !a) return null
+  if (!malha.data || !cidade.data) return null
 
   const nomes = new Map(municipios.map((m) => [m[0], m[1]]))
   const contornoSel = municipios.find((m) => m[0] === sel)?.[3]
-  const valores = municipios.map((m) => pct[m[0]] ?? 0)
-  const concluidas = valores.filter((v) => v >= 100).length
-  const iniciadas = valores.filter((v) => v > 0).length
-
   const escolherPorNome = (texto: string) => {
     setBusca(texto)
     const alvo = texto.trim().toLocaleUpperCase('pt-BR')
@@ -100,13 +95,11 @@ export function MapaMunicipios({ uf, cargo, nomeCargo }: Props) {
     <Cartao className="flex flex-col gap-3.5">
       <div>
         <h3 className="text-[21px] font-extrabold">
-          Apuração nas cidades de {nomeUf(uf)}
+          Mais votado em cada cidade · {nomeUf(uf)}
         </h3>
         <p className="mt-0.5 text-[16px] text-muted-foreground">
-          {concluidas} de {municipios.length}{' '}
-          {municipios.length === 1 ? 'cidade concluída' : 'cidades concluídas'}{' '}
-          · {iniciadas} com votos apurados. Toque numa cidade ou busque pelo
-          nome.
+          A cor é a do partido do mais votado em cada cidade. Toque numa cidade
+          ou busque pelo nome.
         </p>
       </div>
 
@@ -114,7 +107,7 @@ export function MapaMunicipios({ uf, cargo, nomeCargo }: Props) {
         viewBox={`0 0 ${malha.data.largura} ${malha.data.altura}`}
         className="max-h-[440px] w-full"
         role="img"
-        aria-label={`Mapa de ${nomeUf(uf)} colorido pelo percentual apurado em cada cidade`}
+        aria-label={`Mapa de ${nomeUf(uf)} com o partido do mais votado em cada cidade`}
       >
         {desenho}
         {contornoSel && (
@@ -132,13 +125,16 @@ export function MapaMunicipios({ uf, cargo, nomeCargo }: Props) {
         className="flex flex-wrap justify-center gap-x-3 gap-y-1.5 text-[14px]"
         aria-hidden
       >
-        {FAIXAS.map((f) => (
-          <span key={f.rotulo} className="flex items-center gap-1.5">
+        {vencedores.map((v) => (
+          <span key={v.partido} className="flex items-center gap-1.5">
             <span
               className="size-3.5 rounded-sm border border-border"
-              style={{ background: cor(f.ate) }}
+              style={{ background: v.cor }}
             />
-            {f.rotulo}
+            {v.nomes.size === 1
+              ? `${[...v.nomes][0]} (${v.partido})`
+              : v.partido}{' '}
+            · {v.cidades}
           </span>
         ))}
       </div>
@@ -171,18 +167,7 @@ export function MapaMunicipios({ uf, cargo, nomeCargo }: Props) {
           <div className="text-[18px] font-extrabold">
             {nomeCargo} em {nomeSel}
           </div>
-          <Barra
-            valor={pct[sel] ?? 0}
-            rotulo={`Seções apuradas em ${nomeSel}`}
-          />
-          <p className="text-[14px] text-muted-foreground">
-            {fmtPct(pct[sel] ?? 0)} das seções apuradas
-          </p>
-
-          {cidade.isPending && (
-            <p className="text-[16px] text-muted-foreground">Carregando…</p>
-          )}
-          {!cidade.isPending && !votos && (
+          {!votos && (
             <p className="text-[16px] text-muted-foreground">
               Sem resultado desta cidade.
             </p>

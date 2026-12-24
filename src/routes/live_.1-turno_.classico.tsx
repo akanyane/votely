@@ -7,7 +7,7 @@ export const Route = createFileRoute('/live_/1-turno_/classico')({
   validateSearch: buscaLive,
   head: () => ({
     meta: [
-      { title: 'Votely Live · 1º turno, todos os cargos' },
+      { title: '1º turno, todos os cargos · Votely' },
       {
         name: 'description',
         content:
@@ -15,7 +15,7 @@ export const Route = createFileRoute('/live_/1-turno_/classico')({
       },
       {
         property: 'og:title',
-        content: 'Votely Live · 1º turno, todos os cargos',
+        content: '1º turno, todos os cargos · Votely',
       },
       {
         property: 'og:url',

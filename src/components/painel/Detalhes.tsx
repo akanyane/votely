@@ -6,7 +6,7 @@ import {
   type UfPainel,
 } from '@/lib/painel/dados'
 import { iniciais, type UF } from '@/lib/votely'
-import { Cabeca, Cartao, mi, num, pct, pp1 } from './partes'
+import { Cabeca, Cartao, num, pct, pp1 } from './partes'
 
 /** 05 · Votos válidos ao longo da apuração */
 export function Evolucao({ d, pontos }: { d: Duelo; pontos: PontoSerie[] }) {
@@ -48,7 +48,7 @@ export function Evolucao({ d, pontos }: { d: Duelo; pontos: PontoSerie[] }) {
       </Cabeca>
       {pontos.length < 2 || !ult ? (
         <p className="text-[14px] text-[#8B90A3]">
-          O gráfico aparece a partir da segunda atualização do TSE.
+          Não temos o registro desta apuração.
         </p>
       ) : (
         <>
@@ -156,20 +156,13 @@ export function Apertados({
     .slice(0, 7)
   return (
     <Cartao className="flex min-w-0 flex-[2_1_380px] flex-col gap-3.5 p-6">
-      <Cabeca numero="06" rotulo="EM DISPUTA" titulo="Estados mais apertados" />
+      <Cabeca numero="06" rotulo="MARGENS" titulo="Estados mais apertados" />
       {lista.length === 0 ? (
-        <p className="text-[14px] text-[#8B90A3]">
-          Aguardando votos nos estados.
-        </p>
+        <p className="text-[14px] text-[#8B90A3]">Sem dados dos estados.</p>
       ) : (
         <div className="flex flex-col">
           {lista.map((u) => {
             const w = `${(Math.min(u.margemPct / 12, 1) * 50).toFixed(1)}%`
-            const status = u.final
-              ? ['CONCLUÍDO', '#6EE7B7']
-              : u.viradaPossivel
-                ? ['VIRADA POSSÍVEL', '#F5B54A']
-                : ['EM APURAÇÃO', '#8B90A3']
             return (
               <button
                 key={u.uf}
@@ -193,12 +186,7 @@ export function Apertados({
                     <div className="absolute -inset-y-[3px] left-1/2 w-px bg-white/60" />
                   </div>
                   <span className="f-mono text-[11px] text-[#8B90A3]">
-                    {pct(u.p * 100, 0)} apurado · restam{' '}
-                    {u.final
-                      ? '0'
-                      : u.restam === null
-                        ? '—'
-                        : `~${mi(u.restam)}`}
+                    {num(u.margemVotos)} votos de diferença
                   </span>
                 </div>
                 <div className="flex flex-col items-end gap-1">
@@ -208,12 +196,6 @@ export function Apertados({
                   >
                     {u.lider && nomeCurto(d[u.lider]).split(' ')[0]}{' '}
                     {pp1(u.margemPct)}
-                  </span>
-                  <span
-                    className="f-mono text-[9px] tracking-[0.08em] whitespace-nowrap"
-                    style={{ color: status[1] }}
-                  >
-                    {status[0]}
                   </span>
                 </div>
               </button>

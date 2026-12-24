@@ -1,4 +1,4 @@
-/** Página do Votely Live para um turno (usada por /live e /live/1-turno) */
+/** Todos os cargos de um turno (/live/classico e /live/1-turno/classico) */
 import { type UseQueryResult, useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ChevronRightIcon, MessageCircleIcon } from 'lucide-react'
@@ -280,7 +280,7 @@ function ErroGeral({
         disabled={tentando}
         className="h-14 rounded-lg text-[19px] font-extrabold"
       >
-        {tentando ? 'Tentando…' : 'Tentar agora'}
+        {tentando ? 'Tentando…' : 'Tentar de novo'}
       </Button>
     </Cartao>
   )
@@ -353,7 +353,7 @@ function ConteudoAba({
         ? `${dep === 'fed' ? 'Deputado Federal' : uf === 'DF' ? 'Deputado Distrital' : 'Deputado Estadual'} – ${ufNome}`
         : titulo.replace(' · ', ' – ')
     abrirWhatsApp(textoCompartilhar(nomeCargo, r))
-    toast.success('Abrindo o WhatsApp com o resumo e o horário da apuração.')
+    toast.success('Abrindo o WhatsApp com o resumo.')
   }
 
   return (
@@ -379,13 +379,7 @@ function ConteudoAba({
 
       {d?.estado === 'erro' && (
         <Cartao role="alert" className="text-[17px]">
-          Não foi possível carregar este cargo agora.
-        </Cartao>
-      )}
-
-      {d?.estado === 'aguardando' && (
-        <Cartao className="text-[17px] text-muted-foreground">
-          O TSE ainda não publicou resultados para este cargo.
+          Não foi possível carregar este cargo.
         </Cartao>
       )}
 
@@ -395,18 +389,6 @@ function ConteudoAba({
           eleito={gov1?.candidatos.find((c) => c.status === 'eleito') ?? null}
           onVerPresidente={() => onIr({ aba: 'pres' })}
         />
-      )}
-
-      {r && !r.votacaoLiberada && (
-        <Cartao className="text-[17px]">
-          <strong className="block text-[19px] font-extrabold">
-            A votação para presidente é liberada às 17h (horário de Brasília)
-          </strong>
-          <span className="text-muted-foreground">
-            É a regra da Justiça Eleitoral para todo o país. Os números aparecem
-            aqui sozinhos assim que forem liberados.
-          </span>
-        </Cartao>
       )}
 
       {r?.votacaoLiberada && (
@@ -443,7 +425,7 @@ function ConteudoAba({
       {r && (
         // Na aba de presidente, acompanha o estado escolhido no mapa do Brasil
         <MapaMunicipios
-          key={ufCidades}
+          key={`${ufCidades}-${cargoCidades}`}
           uf={ufCidades}
           cargo={cargoCidades}
           nomeCargo={nomeCargoCidades}

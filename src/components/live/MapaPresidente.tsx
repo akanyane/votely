@@ -228,8 +228,8 @@ export function MapaPresidente({
         ))}
         <p className="text-[14px] text-muted-foreground">
           {sel
-            ? `${fmtPct(sel.pctSecoes)} das seções apuradas em ${nomeUf(selecionada)}.`
-            : 'Sem dados deste estado ainda.'}
+            ? '% dos votos válidos, resultado final.'
+            : 'Sem dados deste estado.'}
         </p>
       </div>
     </Cartao>

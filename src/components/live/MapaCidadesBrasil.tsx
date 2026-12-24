@@ -21,7 +21,7 @@ export function MapaCidadesBrasil() {
   if (!malha.data || !mapa.data) {
     return (
       <Cartao role="alert" className="text-[17px]">
-        Não foi possível carregar o mapa agora.
+        Não foi possível carregar o mapa.
       </Cartao>
     )
   }
@@ -38,7 +38,6 @@ export function MapaCidadesBrasil() {
         />
       </Cartao>
       <div className="flex flex-col gap-4">
-        <Resumo d={d} />
         <Cidade malha={malha.data} d={d} cd={escolhida} />
         <Legenda d={d} />
       </div>
@@ -119,19 +118,6 @@ function Desenho({
   )
 }
 
-function Resumo({ d }: { d: MapaCidades }) {
-  return (
-    <Cartao className="flex flex-col gap-1">
-      <div className="text-[30px] leading-none font-extrabold tabular-nums">
-        {fmtPct(d.pctBrasil)}
-      </div>
-      <div className="text-[16px] text-muted-foreground">
-        das seções apuradas no Brasil
-      </div>
-    </Cartao>
-  )
-}
-
 function Cidade({
   malha,
   d,
@@ -181,7 +167,7 @@ function Cidade({
       </h2>
       {!c || c[0] < 0 ? (
         <p className="text-[16px] text-muted-foreground">
-          Ainda sem votos apurados nesta cidade.
+          Sem resultado desta cidade.
         </p>
       ) : (
         <>

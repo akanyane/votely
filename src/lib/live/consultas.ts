@@ -2,7 +2,6 @@ import { queryOptions } from '@tanstack/react-query'
 import { ELEICAO } from '@/config/election'
 import type { UF } from '@/lib/votely'
 import type {
-  ApuracaoMunicipios,
   CargoLive,
   EstadoLive,
   MalhaCidades,
@@ -79,13 +78,6 @@ export const malhaQuery = (uf: UF | 'BR') =>
     },
     staleTime: Number.POSITIVE_INFINITY,
     gcTime: 30 * 60_000,
-  })
-
-export const apuracaoMunicipiosQuery = (uf: UF, turno: 1 | 2 = ELEICAO.turno) =>
-  queryOptions({
-    queryKey: ['apuracao', turno, uf],
-    queryFn: () => ler<EstadoLive<ApuracaoMunicipios>>(turno, `apuracao-${uf}`),
-    ...fixo,
   })
 
 /** Os mais votados de cada cidade do estado, num arquivo só por cargo */
