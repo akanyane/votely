@@ -16,6 +16,7 @@
     "mapa:malha": "bun scripts/mapa-cidades-malha.ts",
     "presidios": "bun scripts/presidios.ts",
     "arquivo": "bun scripts/arquivo.ts",
+    "partidos": "bun scripts/partidos.ts",
     "turnos": "bun scripts/turnos.ts",
     "secoes": "bun scripts/secoes.ts"
   },

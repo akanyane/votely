@@ -6,6 +6,7 @@
 
 - [Início](https://votely.akanyane.dev/): resultado de presidente nos dois turnos
 - [Análise dos votos](https://votely.akanyane.dev/analise): 1º × 2º turno em cada cidade e seção, e conferência dos boletins de urna com o total oficial
+- [Eleitos por partido](https://votely.akanyane.dev/partidos): deputados, senadores e governadores, no Brasil e por estado
 - [2º turno](https://votely.akanyane.dev/live) e [1º turno](https://votely.akanyane.dev/live/1-turno): painel de presidente
 - [Todos os cargos do 1º turno](https://votely.akanyane.dev/live/1-turno/classico)
 - [Mapa por cidade](https://votely.akanyane.dev/live/map)

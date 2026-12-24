@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AnaliseRouteImport } from './routes/analise'
 import { Route as LiveRouteImport } from './routes/live'
+import { Route as PartidosRouteImport } from './routes/partidos'
 import { Route as Live1TurnoRouteImport } from './routes/live_.1-turno'
 import { Route as LiveClassicoRouteImport } from './routes/live_.classico'
 import { Route as LiveMapRouteImport } from './routes/live_.map'
@@ -32,6 +33,11 @@ const AnaliseRoute = AnaliseRouteImport.update({
 const LiveRoute = LiveRouteImport.update({
   id: '/live',
   path: '/live',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartidosRoute = PartidosRouteImport.update({
+  id: '/partidos',
+  path: '/partidos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Live1TurnoRoute = Live1TurnoRouteImport.update({
@@ -69,6 +75,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/analise': typeof AnaliseRoute
   '/live': typeof LiveRoute
+  '/partidos': typeof PartidosRoute
   '/live/1-turno': typeof Live1TurnoRoute
   '/live/classico': typeof LiveClassicoRoute
   '/live/map': typeof LiveMapRoute
@@ -80,6 +87,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/analise': typeof AnaliseRoute
   '/live': typeof LiveRoute
+  '/partidos': typeof PartidosRoute
   '/live/1-turno': typeof Live1TurnoRoute
   '/live/classico': typeof LiveClassicoRoute
   '/live/map': typeof LiveMapRoute
@@ -92,6 +100,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/analise': typeof AnaliseRoute
   '/live': typeof LiveRoute
+  '/partidos': typeof PartidosRoute
   '/live_/1-turno': typeof Live1TurnoRoute
   '/live_/classico': typeof LiveClassicoRoute
   '/live_/map': typeof LiveMapRoute
@@ -105,6 +114,7 @@ export interface FileRouteTypes {
     | '/'
     | '/analise'
     | '/live'
+    | '/partidos'
     | '/live/1-turno'
     | '/live/classico'
     | '/live/map'
@@ -116,6 +126,7 @@ export interface FileRouteTypes {
     | '/'
     | '/analise'
     | '/live'
+    | '/partidos'
     | '/live/1-turno'
     | '/live/classico'
     | '/live/map'
@@ -127,6 +138,7 @@ export interface FileRouteTypes {
     | '/'
     | '/analise'
     | '/live'
+    | '/partidos'
     | '/live_/1-turno'
     | '/live_/classico'
     | '/live_/map'
@@ -139,6 +151,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AnaliseRoute: typeof AnaliseRoute
   LiveRoute: typeof LiveRoute
+  PartidosRoute: typeof PartidosRoute
   Live1TurnoRoute: typeof Live1TurnoRoute
   LiveClassicoRoute: typeof LiveClassicoRoute
   LiveMapRoute: typeof LiveMapRoute
@@ -168,6 +181,13 @@ declare module '@tanstack/react-router' {
       path: '/live'
       fullPath: '/live'
       preLoaderRoute: typeof LiveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/partidos': {
+      id: '/partidos'
+      path: '/partidos'
+      fullPath: '/partidos'
+      preLoaderRoute: typeof PartidosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/live_/1-turno': {
@@ -219,6 +239,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AnaliseRoute: AnaliseRoute,
   LiveRoute: LiveRoute,
+  PartidosRoute: PartidosRoute,
   Live1TurnoRoute: Live1TurnoRoute,
   LiveClassicoRoute: LiveClassicoRoute,
   LiveMapRoute: LiveMapRoute,

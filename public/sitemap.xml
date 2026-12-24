@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://votely.akanyane.dev/</loc></url>
   <url><loc>https://votely.akanyane.dev/analise</loc></url>
+  <url><loc>https://votely.akanyane.dev/partidos</loc></url>
   <url><loc>https://votely.akanyane.dev/live</loc></url>
   <url><loc>https://votely.akanyane.dev/live/1-turno</loc></url>
   <url><loc>https://votely.akanyane.dev/live/map</loc></url>
