@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react'
 import { Cabeca, Cartao, num, pct } from '@/components/painel/partes'
 import dados from '@/config/transferencia.json'
-import type {
-  Transferencia as Dados,
-  Faixa,
-  TransferenciaAno,
+import {
+  type Transferencia as Dados,
+  type Faixa,
+  type GrupoOnde,
+  type TransferenciaAno,
+  URNA_BASE,
 } from '@/lib/transferencia'
 import { Fonte, Linha, Tabela, TEXTO, Titulo } from './pecas'
 
@@ -37,6 +39,11 @@ const CANDIDATOS = [
   'Ronaldo Caiado',
   'Romeu Zema',
 ]
+/** Do grupo com o menor valor ao com o maior */
+const pontas = (g: GrupoOnde[]) => [g[0], g[g.length - 1]] as const
+const p0 = (n: number) => `${Math.round(n)}%`
+const p2 = (n: number) => pct(n, 2).slice(0, -1)
+
 const FORA = ['Branco ou nulo', 'Não votou']
 
 /** Quem votou em cada candidato no 1º turno, e em quem votou no 2º */
@@ -47,6 +54,9 @@ export function Transferencia() {
   const antes = A22.turnos[1]
   const primeiro = D.volta[0]
   const ultimo = D.volta[D.volta.length - 1]
+  const [caiuMenos, caiuMais] = pontas(D.onde.queda)
+  const [fraco, forte] = pontas(D.onde.forca)
+  const [protestoMenos, protestoMais] = pontas(D.onde.protesto)
 
   return (
     <Cartao className="flex flex-col gap-5 p-5">
@@ -103,14 +113,15 @@ export function Transferencia() {
         })}
       </Tabela>
 
-      <Titulo>Uma explicação possível: eleitores de Lula que voltaram</Titulo>
+      <Titulo>Uma explicação possível, que só fecha em parte</Titulo>
       <p className={TEXTO}>
-        No 1º turno de 2026, Lula teve {p1(t1.a)} do eleitorado, bem abaixo dos{' '}
-        {p1(antes.a)} do 2º turno de 2022. No 2º turno, chegou a {p1(t2.a)}. Ele
-        cresceu mais onde estava mais longe da votação de 2022:{' '}
-        {p1(ultimo.ganho).slice(0, -1)} pontos nas cidades mais distantes e{' '}
-        {p1(primeiro.ganho).slice(0, -1)} nas mais próximas. E o mapa do 2º
-        turno ficou muito parecido com o de 2022: semelhança de{' '}
+        Podem ser eleitores que votaram em Lula em 2022, ficaram de fora no 1º
+        turno e voltaram. No 1º turno de 2026, ele teve {p1(t1.a)} do
+        eleitorado, bem abaixo dos {p1(antes.a)} do 2º turno de 2022. No 2º
+        turno, chegou a {p1(t2.a)}. Ele cresceu mais onde estava mais longe da
+        votação de 2022: {p1(ultimo.ganho).slice(0, -1)} pontos nas cidades mais
+        distantes e {p1(primeiro.ganho).slice(0, -1)} nas mais próximas. E o
+        mapa do 2º turno ficou muito parecido com o de 2022: semelhança de{' '}
         {num(Math.round(100 * D.correlacao))} em 100 entre as cidades. A tabela
         mostra o % do eleitorado.
       </p>
@@ -131,6 +142,69 @@ export function Transferencia() {
         ))}
       </Tabela>
 
+      <Titulo>Testamos essa explicação: onde os brancos e nulos mudaram</Titulo>
+      <p className={TEXTO}>
+        Se fosse só a volta desses eleitores, a parte dos brancos e nulos que
+        foi para Lula deveria ser maior onde ele mais caiu desde 2022. Não foi o
+        que apareceu. Refizemos a estimativa em seis grupos de seções, conforme
+        a cidade; a tabela compara os dois extremos.
+      </p>
+      <Tabela colunas={['Cidades onde', 'Brancos e nulos → Lula']}>
+        <Linha
+          titulo="Lula menos caiu desde 2022"
+          celulas={[p0(caiuMenos.bnLula)]}
+        />
+        <Linha
+          titulo="Lula mais caiu desde 2022"
+          celulas={[p0(caiuMais.bnLula)]}
+        />
+        <Linha
+          titulo="Lula é mais fraco"
+          sub={`${p0(fraco.media)} do eleitorado no 1º turno`}
+          celulas={[p0(fraco.bnLula)]}
+        />
+        <Linha
+          titulo="Lula é mais forte"
+          sub={`${p0(forte.media)} do eleitorado no 1º turno`}
+          celulas={[p0(forte.bnLula)]}
+        />
+      </Tabela>
+      <p className={TEXTO}>
+        O efeito muda de lugar para lugar e acompanha a força de Lula. Brancos e
+        nulos também caíram mais onde tinham crescido mais desde 2022:{' '}
+        {p1(protestoMais.quedaBn).slice(0, -1)} ponto do eleitorado, contra{' '}
+        {p1(protestoMenos.quedaBn).slice(0, -1)} onde não cresceram. Combina com
+        voto de protesto desfeito, mas parte disso é esperada: onde há mais, há
+        mais para cair.
+      </p>
+
+      <Titulo>O modelo da urna fez diferença?</Titulo>
+      <p className={TEXTO}>
+        Não de forma clara. Comparamos seções da mesma cidade, com votação
+        parecida no 1º turno e urnas de modelos diferentes. A tabela mostra
+        quanto a votação de Lula no 2º turno mudou em relação à urna {URNA_BASE}
+        , em pontos do eleitorado. A vantagem final dele foi de{' '}
+        {p1(t2.a - t2.b).slice(0, -1)} pontos.
+      </p>
+      <Tabela colunas={['Urna', 'Diferença', 'Margem']}>
+        {[...D.urnas].reverse().map((u) => (
+          <Linha
+            key={u.modelo}
+            titulo={u.modelo}
+            sub={`${num(u.secoes)} seções`}
+            celulas={[
+              `${u.dif < 0 ? '−' : '+'}${p2(Math.abs(u.dif))}`,
+              `± ${p2(u.margem)}`,
+            ]}
+          />
+        ))}
+      </Tabela>
+      <p className={TEXTO}>
+        Isso enfraquece a ideia de um problema em um modelo específico. Não
+        serve para descartar algo que agisse igual em todos, porque o teste só
+        compara um modelo com outro.
+      </p>
+
       <div className="grid gap-px overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.08] md:grid-cols-2">
         <Lado titulo="O que segue sem resposta">
           <li>
@@ -138,8 +212,8 @@ export function Transferencia() {
             0,3 a 3 pontos. Lula venceu por 3,6.
           </li>
           <li>
-            A volta de eleitores de 2022 explica só parte do crescimento, e o
-            cálculo não diz por que eles tinham ficado de fora.
+            Por que brancos e nulos foram tanto para Lula. A volta de eleitores
+            de 2022 pode explicar uma parte, mas o teste acima não a confirmou.
           </li>
         </Lado>
         <Lado titulo="O que pesa contra a suspeita">

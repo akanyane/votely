@@ -10,13 +10,17 @@ import { join } from 'node:path'
 import {
   acumular,
   ajustar,
+  type Criterio,
   DESTINOS,
   type Eleitorado,
   type Faixa,
+  type GrupoOnde,
+  regredirNoGrupo,
   type Somas,
   somasVazias,
   type Transferencia,
   type TransferenciaAno,
+  URNA_BASE,
 } from '../src/lib/transferencia'
 import { baixar, campos, linhas, recursos } from './lib/dadosAbertos'
 
@@ -72,6 +76,8 @@ type Secao = {
   y: number[]
   aptos: [number, number]
   comparecimento: [number, number]
+  /** Modelo da urna no 2º turno */
+  urna: string
 }
 
 async function ler(zip: string, csv: string, filtro: string, usar: Leitor) {
@@ -129,6 +135,7 @@ async function carregar({ ano, filtro, grupos }: (typeof ELEICOES)[number]) {
         y: Array(DESTINOS).fill(0),
         aptos: [0, 0],
         comparecimento: [0, 0],
+        urna: '',
       }
       secoes.set(k, s)
     }
@@ -151,6 +158,7 @@ async function carregar({ ano, filtro, grupos }: (typeof ELEICOES)[number]) {
       const s = achar(v)
       s.aptos[turno] = Number(v('QT_APTOS'))
       s.comparecimento[turno] = Number(v('QT_COMPARECIMENTO'))
+      if (ano === 2026 && turno === 1) s.urna = v('CD_MODELO_URNA')
     },
   )
   const soma = (l: number[]) => l.reduce((t, n) => t + n, 0)
@@ -215,12 +223,19 @@ function eleitorado(secoes: Secao[]): [Eleitorado, Eleitorado] {
 function porCidade(secoes: Secao[]) {
   const m = new Map<
     string,
-    { a1: number; a2: number; b2: number; aptos: [number, number] }
+    {
+      a1: number
+      bn1: number
+      a2: number
+      b2: number
+      aptos: [number, number]
+    }
   >()
   for (const s of secoes) {
     if (s.uf === 'ZZ') continue
-    const c = m.get(s.cidade) ?? { a1: 0, a2: 0, b2: 0, aptos: [0, 0] }
+    const c = m.get(s.cidade) ?? { a1: 0, bn1: 0, a2: 0, b2: 0, aptos: [0, 0] }
     c.a1 += s.x[0]
+    c.bn1 += s.x[s.x.length - 2]
     c.a2 += s.y[0]
     c.b2 += s.y[1]
     c.aptos[0] += s.aptos[0]
@@ -230,9 +245,85 @@ function porCidade(secoes: Secao[]) {
   return m
 }
 
+/** Limites que dividem os valores em n grupos do mesmo tamanho */
+function cortes(valores: number[], n: number) {
+  const v = Float64Array.from(valores).sort()
+  return Array.from({ length: n - 1 }, (_, i) => {
+    const p = ((v.length - 1) * (i + 1)) / n
+    const k = Math.floor(p)
+    return v[k] + (p - k) * (v[Math.min(k + 1, v.length - 1)] - v[k])
+  })
+}
+
+/** Refaz a estimativa em seis grupos de seções, pelo valor da cidade */
+function porGrupo(
+  secoes: Secao[],
+  valor: (cidade: string) => number | undefined,
+): GrupoOnde[] {
+  const com = secoes.flatMap((s) => {
+    const v = valor(s.cidade)
+    return v === undefined ? [] : [{ s, v }]
+  })
+  const lim = cortes(
+    com.map((c) => c.v),
+    6,
+  )
+  return Array.from({ length: 6 }, (_, g) => {
+    const grupo = com.filter((c) => lim.filter((l) => c.v >= l).length === g)
+    const secs = grupo.map((c) => c.s)
+    const bn = secs[0].x.length - 2
+    let aptos = 0
+    let soma = 0
+    let queda = 0
+    for (const { s, v } of grupo) {
+      aptos += s.aptos[0]
+      soma += v * s.aptos[0]
+      queda += s.x[bn] - s.y[2]
+    }
+    return {
+      media: (100 * soma) / aptos,
+      bnLula: 100 * estimar(secs, () => 'BR')[bn][0],
+      quedaBn: (100 * queda) / aptos,
+    }
+  })
+}
+
+/** Mesma cidade e mesma votação no 1º turno: a urna muda o voto em Lula? */
+function porUrna(secoes: Secao[]) {
+  const contagem = new Map<string, number>()
+  for (const s of secoes) contagem.set(s.urna, (contagem.get(s.urna) ?? 0) + 1)
+  const modelos = [...contagem.keys()]
+    .filter((m) => /^20\d\d$/.test(m) && m !== URNA_BASE)
+    .sort()
+  if (!contagem.has(URNA_BASE) || !modelos.length)
+    throw new Error('sem os modelos de urna')
+  const { b, erro } = regredirNoGrupo(
+    secoes
+      .filter((s) => s.urna === URNA_BASE || modelos.includes(s.urna))
+      .map((s) => ({
+        grupo: s.cidade,
+        peso: s.aptos[0],
+        // Quem não votou fica de fora: é o que falta para 100%
+        x: [
+          ...s.x.slice(0, -1).map((v) => v / s.aptos[0]),
+          ...modelos.map((m) => Number(s.urna === m)),
+        ],
+        y: s.y[0] / s.aptos[0],
+      })),
+  )
+  const n = b.length - modelos.length
+  return modelos.map((modelo, i) => ({
+    modelo,
+    secoes: contagem.get(modelo) ?? 0,
+    dif: 100 * b[n + i],
+    margem: 196 * erro[n + i],
+  }))
+}
+
 await mkdir(DIR, { recursive: true })
 const anos: TransferenciaAno[] = []
 const cidades: ReturnType<typeof porCidade>[] = []
+let secoes2026: Secao[] = []
 for (const e of ELEICOES) {
   const todas = await carregar(e)
   cidades.push(porCidade(todas))
@@ -244,6 +335,7 @@ for (const e of ELEICOES) {
       Math.abs(s.aptos[0] / s.aptos[1] - 1) < 0.02 &&
       Math.min(...s.x, ...s.y) >= 0,
   )
+  if (e.ano === 2026) secoes2026 = usadas
   const tamanho = new Map<string, number>()
   for (const s of usadas)
     tamanho.set(s.cidade, (tamanho.get(s.cidade) ?? 0) + 1)
@@ -306,10 +398,32 @@ for (const p of pares.sort((x, y) => x.faltava - y.faltava)) {
   g.g += p.peso * p.ganho
 }
 
+// ---------- Onde os brancos e nulos foram para Lula, e em que urna ----------
+const criterios: Record<Criterio, (cidade: string) => number | undefined> = {
+  queda: (k) => {
+    const [x, y] = [cidades[0].get(k), cidades[1].get(k)]
+    return x && y && x.a1 / x.aptos[0] - y.a1 / y.aptos[0]
+  },
+  forca: (k) => {
+    const y = cidades[1].get(k)
+    return y && y.a1 / y.aptos[0]
+  },
+  protesto: (k) => {
+    const [x, y] = [cidades[0].get(k), cidades[1].get(k)]
+    return x && y && y.bn1 / y.aptos[0] - x.bn1 / x.aptos[0]
+  },
+}
+
 const saida: Transferencia = {
   anos,
   correlacao,
   volta: grupos.map((g) => ({ faltava: g.f / g.peso, ganho: g.g / g.peso })),
+  onde: {
+    queda: porGrupo(secoes2026, criterios.queda),
+    forca: porGrupo(secoes2026, criterios.forca),
+    protesto: porGrupo(secoes2026, criterios.protesto),
+  },
+  urnas: porUrna(secoes2026),
 }
 await writeFile(
   'src/config/transferencia.json',
@@ -330,3 +444,4 @@ for (const a of anos) {
     )
 }
 console.log({ cidades: pares.length, correlacao, volta: saida.volta })
+console.log(saida.onde, saida.urnas)

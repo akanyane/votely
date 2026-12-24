@@ -1,7 +1,13 @@
 import { expect, test } from 'bun:test'
 import resultado from '@/config/resultado.json'
 import dados from '@/config/transferencia.json'
-import { acumular, ajustar, projetar, somasVazias } from '@/lib/transferencia'
+import {
+  acumular,
+  ajustar,
+  projetar,
+  regredirNoGrupo,
+  somasVazias,
+} from '@/lib/transferencia'
 
 test('projetar() devolve frações que somam 1', () => {
   expect(projetar([0.25, 0.25, 0.25, 0.25])).toEqual([0.25, 0.25, 0.25, 0.25])
@@ -45,4 +51,28 @@ test('transferencia.json parte dos votos oficiais de 2026', () => {
       expect(o.a[0]).toBeLessThanOrEqual(o.a[1])
       expect(o.a[0] + o.b[0]).toBeLessThanOrEqual(100.01)
     }
+})
+
+test('regredirNoGrupo() acha o efeito mesmo com cidades bem diferentes', () => {
+  // y = nível da cidade + 0,5·x1 + 0,02·x2, com um ruído que se cancela
+  const obs = ['a', 'b', 'c', 'd'].flatMap((grupo, c) =>
+    Array.from({ length: 16 }, (_, i) => {
+      const x = [(i % 4) / 10 + c / 5, Number(i % 8 >= 4)]
+      const ruido = i < 8 ? 0.001 : -0.001
+      return { grupo, peso: 100, x, y: c + 0.5 * x[0] + 0.02 * x[1] + ruido }
+    }),
+  )
+  const { b, erro } = regredirNoGrupo(obs)
+  expect(b[0]).toBeCloseTo(0.5, 6)
+  expect(b[1]).toBeCloseTo(0.02, 6)
+  for (const e of erro) expect(e).toBeLessThan(0.001)
+})
+
+test('onde e urnas cobrem os três critérios e os modelos', () => {
+  for (const g of Object.values(dados.onde)) {
+    expect(g).toHaveLength(6)
+    const m = g.map((x) => x.media)
+    expect(m).toEqual([...m].sort((x, y) => x - y))
+  }
+  expect(dados.urnas.map((u) => u.modelo)).toEqual(['2013', '2015', '2022'])
 })

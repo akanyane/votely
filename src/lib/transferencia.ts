@@ -38,6 +38,38 @@ export type Transferencia = {
    * entre o 1º turno de a em 2026 e o 2º em 2022 (pontos do eleitorado)
    */
   volta: { faltava: number; ganho: number }[]
+  /**
+   * 2026: seções em seis grupos do mesmo tamanho, do menor para o maior valor
+   * da cidade em cada critério
+   */
+  onde: Record<Criterio, GrupoOnde[]>
+  /** Votação no 2º turno de 2026 em cada modelo de urna, contra URNA_BASE */
+  urnas: Urna[]
+}
+
+/**
+ * queda: quanto Lula perdeu do 1º turno de 2022 ao de 2026; forca: votação dele
+ * no 1º turno de 2026; protesto: quanto cresceram os brancos e nulos
+ */
+export type Criterio = 'queda' | 'forca' | 'protesto'
+
+export type GrupoOnde = {
+  /** Média do critério no grupo, em % do eleitorado */
+  media: number
+  /** % dos brancos e nulos do 1º turno que foram para Lula (estimativa) */
+  bnLula: number
+  /** Quanto caíram brancos e nulos entre os turnos, em pontos do eleitorado */
+  quedaBn: number
+}
+
+export const URNA_BASE = '2020'
+
+/** Pontos do eleitorado a mais que a urna base; margem de 95% */
+export type Urna = {
+  modelo: string
+  secoes: number
+  dif: number
+  margem: number
 }
 
 /** Ponto mais próximo com frações ≥ 0 que somam 1 */
@@ -112,4 +144,86 @@ export function ajustar({ g, h }: Somas, maxPassos = 60_000) {
     if (maior < 1e-10) break
   }
   return b
+}
+
+/** Resolve m·x = v por eliminação de Gauss, para cada coluna de v */
+export function resolver(m: number[][], v: number[][]) {
+  const n = m.length
+  const t = m.map((l, i) => [...l, ...v[i]])
+  for (let c = 0; c < n; c++) {
+    let p = c
+    for (let i = c + 1; i < n; i++)
+      if (Math.abs(t[i][c]) > Math.abs(t[p][c])) p = i
+    if (Math.abs(t[p][c]) < 1e-12) throw new Error('sistema sem solução única')
+    ;[t[c], t[p]] = [t[p], t[c]]
+    for (let i = 0; i < n; i++) {
+      if (i === c) continue
+      const f = t[i][c] / t[c][c]
+      if (f) for (let j = c; j < t[i].length; j++) t[i][j] -= f * t[c][j]
+    }
+  }
+  return t.map((l, i) => l.slice(n).map((x) => x / l[i]))
+}
+
+export type Observacao = {
+  grupo: string
+  peso: number
+  x: number[]
+  y: number
+}
+
+/**
+ * Regressão que só compara seções do mesmo grupo (a cidade). O erro padrão
+ * trata as seções de um grupo como parecidas entre si.
+ */
+export function regredirNoGrupo(obs: Observacao[]) {
+  const k = obs[0].x.length
+  const zeros = () => Array<number>(k).fill(0)
+  const medias = new Map<string, { peso: number; x: number[]; y: number }>()
+  for (const o of obs) {
+    let m = medias.get(o.grupo)
+    if (!m) {
+      m = { peso: 0, x: zeros(), y: 0 }
+      medias.set(o.grupo, m)
+    }
+    m.peso += o.peso
+    m.y += o.peso * o.y
+    for (let j = 0; j < k; j++) m.x[j] += o.peso * o.x[j]
+  }
+  const centrar = (o: Observacao) => {
+    const m = medias.get(o.grupo)
+    if (!m) throw new Error(`grupo ${o.grupo} sem média`)
+    return { x: o.x.map((v, j) => v - m.x[j] / m.peso), y: o.y - m.y / m.peso }
+  }
+  const g = Array.from({ length: k }, zeros)
+  const h = zeros()
+  for (const o of obs) {
+    const { x, y } = centrar(o)
+    for (let i = 0; i < k; i++) {
+      h[i] += o.peso * x[i] * y
+      for (let j = 0; j < k; j++) g[i][j] += o.peso * x[i] * x[j]
+    }
+  }
+  const inversa = resolver(
+    g,
+    g.map((_, i) => g.map((_, j) => Number(i === j))),
+  )
+  const b = inversa.map((l) => l.reduce((t, v, j) => t + v * h[j], 0))
+  const residuos = new Map<string, number[]>()
+  for (const o of obs) {
+    const { x, y } = centrar(o)
+    const e = o.peso * (y - x.reduce((t, v, j) => t + v * b[j], 0))
+    let r = residuos.get(o.grupo)
+    if (!r) {
+      r = zeros()
+      residuos.set(o.grupo, r)
+    }
+    for (let j = 0; j < k; j++) r[j] += e * x[j]
+  }
+  const variancia = zeros()
+  for (const r of residuos.values())
+    inversa.forEach((l, i) => {
+      variancia[i] += l.reduce((t, v, j) => t + v * r[j], 0) ** 2
+    })
+  return { b, erro: variancia.map(Math.sqrt) }
 }
