@@ -6,7 +6,7 @@ import type {
   Faixa,
   TransferenciaAno,
 } from '@/lib/transferencia'
-import { Linha, Tabela, TEXTO } from './pecas'
+import { Fonte, Linha, Tabela, TEXTO, Titulo } from './pecas'
 
 const D = dados as unknown as Dados
 const [A22, A26] = D.anos
@@ -168,10 +168,6 @@ export function Transferencia() {
   )
 }
 
-const Titulo = ({ children }: { children: ReactNode }) => (
-  <h3 className="m-0 text-[17px] font-bold text-pretty">{children}</h3>
-)
-
 const Lado = ({
   titulo,
   children,
@@ -185,10 +181,4 @@ const Lado = ({
       {children}
     </ul>
   </div>
-)
-
-const Fonte = ({ href, children }: { href: string; children: ReactNode }) => (
-  <a href={href} target="_blank" rel="noreferrer" className="text-[#67E8F9]">
-    {children}
-  </a>
 )
