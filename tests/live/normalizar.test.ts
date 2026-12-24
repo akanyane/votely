@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'bun:test'
-import { normalizarResultado, versaoDoArquivo } from '@/server/tse/normalizar'
-import { numero, resultadoSchema } from '@/server/tse/schemas'
+import {
+  normalizarResultado,
+  versaoDoArquivo,
+} from '../../scripts/tse/normalizar'
+import { numero, resultadoSchema } from '../../scripts/tse/schemas'
 import {
   final,
   lerFixture,

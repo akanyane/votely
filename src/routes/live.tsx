@@ -17,7 +17,7 @@ export const Route = createFileRoute('/live')({
       {
         name: 'description',
         content:
-          'Painel da apuração para presidente nas Eleições 2026, em tempo real, com dados oficiais do TSE: votos apurados, duelo, mapa por estado e evolução.',
+          'Painel da apuração para presidente nas Eleições 2026, com dados oficiais do TSE: votos apurados, duelo, mapa por estado e evolução.',
       },
       {
         property: 'og:title',

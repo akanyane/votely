@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { malhaCidadesQuery, mapaCidadesQuery } from '@/lib/live/consultas'
 import { corPartido } from '@/lib/live/coresPartidos'
-import { fmtHora, fmtNum, fmtPct } from '@/lib/live/formato'
+import { fmtNum, fmtPct } from '@/lib/live/formato'
 import type { MalhaCidades, MapaCidades } from '@/lib/live/tipos'
 import { useTurno } from '@/lib/live/turno'
 import { nomeUf } from '@/lib/votely'
@@ -15,26 +15,17 @@ export function MapaCidadesBrasil() {
   const mapa = useQuery(mapaCidadesQuery(useTurno()))
   const [escolhida, setEscolhida] = useState<string | null>(null)
 
-  const d = mapa.data?.estado === 'ok' ? mapa.data.dados : null
-
-  if ((!malha.data && malha.isPending) || (!mapa.data && mapa.isPending)) {
+  if (malha.isPending || mapa.isPending) {
     return <Carregando />
   }
-  if (!malha.data || mapa.data?.estado === 'erro') {
+  if (!malha.data || !mapa.data) {
     return (
       <Cartao role="alert" className="text-[17px]">
-        Não foi possível carregar o mapa agora. Tentamos de novo a cada minuto.
+        Não foi possível carregar o mapa agora.
       </Cartao>
     )
   }
-  if (!d) {
-    return (
-      <Cartao className="text-[17px] text-muted-foreground">
-        O mapa por cidade aparece assim que o primeiro retrato da apuração ficar
-        pronto.
-      </Cartao>
-    )
-  }
+  const d = mapa.data
 
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -135,13 +126,7 @@ function Resumo({ d }: { d: MapaCidades }) {
         {fmtPct(d.pctBrasil)}
       </div>
       <div className="text-[16px] text-muted-foreground">
-        das seções apuradas no Brasil · totalização das{' '}
-        {fmtHora(d.totalizadoEm)}
-      </div>
-      <div className="text-[14px] text-muted-foreground">
-        Mapa por cidade montado às {fmtHora(d.geradoEm)}; atualiza a cada ~10
-        minutos.
-        {d.simulado && ' Dados do SIMULADO do TSE (candidatos fictícios).'}
+        das seções apuradas no Brasil
       </div>
     </Cartao>
   )

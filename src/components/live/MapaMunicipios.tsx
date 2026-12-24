@@ -3,9 +3,9 @@ import { useId, useMemo, useState } from 'react'
 import {
   apuracaoMunicipiosQuery,
   malhaQuery,
-  resultadoMunicipioQuery,
+  votosMunicipiosQuery,
 } from '@/lib/live/consultas'
-import { fmtHora, fmtPct, fmtVotos, ordinal } from '@/lib/live/formato'
+import { fmtPct, fmtVotos, ordinal } from '@/lib/live/formato'
 import type { CargoLive } from '@/lib/live/tipos'
 import { useTurno } from '@/lib/live/turno'
 import { nomeUf, type UF } from '@/lib/votely'
@@ -48,7 +48,7 @@ export function MapaMunicipios({ uf, cargo, nomeCargo }: Props) {
   const sel = escolhida ?? capital
   const [busca, setBusca] = useState('')
 
-  const cidade = useQuery(resultadoMunicipioQuery(cargo, uf, sel, turno))
+  const cidade = useQuery(votosMunicipiosQuery(cargo, uf, turno))
 
   const a = apuracao.data?.estado === 'ok' ? apuracao.data.dados : null
   const pct = a?.pct ?? {}
@@ -93,7 +93,7 @@ export function MapaMunicipios({ uf, cargo, nomeCargo }: Props) {
     }
   }
 
-  const c = cidade.data?.estado === 'ok' ? cidade.data.dados : null
+  const votos = sel ? cidade.data?.cidades[sel] : undefined
   const nomeSel = sel ? titulo(nomes.get(sel) ?? '') : ''
 
   return (
@@ -177,52 +177,40 @@ export function MapaMunicipios({ uf, cargo, nomeCargo }: Props) {
           />
           <p className="text-[14px] text-muted-foreground">
             {fmtPct(pct[sel] ?? 0)} das seções apuradas
-            {c?.totalizadoEm
-              ? ` · atualizado às ${fmtHora(c.totalizadoEm)}`
-              : ''}
           </p>
 
           {cidade.isPending && (
             <p className="text-[16px] text-muted-foreground">Carregando…</p>
           )}
-          {cidade.data && cidade.data.estado !== 'ok' && (
+          {!cidade.isPending && !votos && (
             <p className="text-[16px] text-muted-foreground">
-              Sem resultado desta cidade agora. Tentamos de novo em instantes.
+              Sem resultado desta cidade.
             </p>
           )}
-          {c && !c.votacaoLiberada && (
-            <p className="text-[16px] text-muted-foreground">
-              Os votos para presidente são liberados às 17h.
-            </p>
-          )}
-          {c?.votacaoLiberada &&
-            (c.candidatos.every((x) => x.votos === 0) ? (
-              <p className="text-[16px] text-muted-foreground">
-                Ainda sem votos apurados nesta cidade.
-              </p>
-            ) : (
-              c.candidatos
-                .slice(0, cargo.startsWith('dep') ? 5 : 3)
-                .map((x, i) => (
-                  <div
-                    key={x.sq}
-                    className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1"
-                  >
-                    <span className="text-[17px] font-bold">
-                      {ordinal(i + 1)} {x.nome}{' '}
-                      <span className="font-normal text-muted-foreground">
-                        · {x.partido}
-                      </span>
+          {votos
+            ?.slice(0, cargo.startsWith('dep') ? 5 : 3)
+            .map(([sq, n, pctVotos], i) => {
+              const [nome, partido] = cidade.data?.candidatos[sq] ?? ['', '']
+              return (
+                <div
+                  key={sq}
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1"
+                >
+                  <span className="text-[17px] font-bold">
+                    {ordinal(i + 1)} {nome}{' '}
+                    <span className="font-normal text-muted-foreground">
+                      · {partido}
                     </span>
-                    <span className="text-[20px] font-bold tracking-[-0.01em] tabular-nums">
-                      {fmtPct(x.pct)}
-                    </span>
-                    <span className="col-span-full -mt-1 text-[14px] text-muted-foreground">
-                      {fmtVotos(x.votos)}
-                    </span>
-                  </div>
-                ))
-            ))}
+                  </span>
+                  <span className="text-[20px] font-bold tracking-[-0.01em] tabular-nums">
+                    {fmtPct(pctVotos)}
+                  </span>
+                  <span className="col-span-full -mt-1 text-[14px] text-muted-foreground">
+                    {fmtVotos(n)}
+                  </span>
+                </div>
+              )
+            })}
         </div>
       )}
     </Cartao>

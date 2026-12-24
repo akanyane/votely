@@ -2,8 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 import { cn } from 'cn'
 import { malhaQuery } from '@/lib/live/consultas'
 import { fmtPct, ordinal } from '@/lib/live/formato'
+import type { UfNoMapa } from '@/lib/live/tipos'
 import { nomeUf, type UF } from '@/lib/votely'
-import type { UfNoMapa } from '@/server/live'
 import { Barra, Cartao } from './partes'
 
 /** [coluna, linha] de cada UF na grade 7×7 (posição aproximada no mapa) */

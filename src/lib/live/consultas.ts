@@ -1,28 +1,36 @@
 import { queryOptions } from '@tanstack/react-query'
 import { ELEICAO } from '@/config/election'
 import type { UF } from '@/lib/votely'
-import {
-  buscarApuracaoMunicipios,
-  buscarHistorico,
-  buscarMapa,
-  buscarMapaCidades,
-  buscarResultado,
-  buscarResultadoMunicipio,
-} from './api'
-import type { CargoLive, MalhaCidades, MunicipiosUf } from './tipos'
+import type {
+  ApuracaoMunicipios,
+  CargoLive,
+  EstadoLive,
+  MalhaCidades,
+  MapaCidades,
+  MunicipiosUf,
+  ResultadoCargo,
+  Snapshot,
+  UfNoMapa,
+  VotosMunicipios,
+} from './tipos'
 
 /**
- * A cada 30 s; o TanStack Query pausa o intervalo com a aba oculta e
- * atualiza ao voltar (refetchOnWindowFocus).
+ * Tudo vem de arquivos fixos em public/resultados, gerados uma vez por
+ * scripts/arquivo.ts. O site não consulta o TSE nem banco de dados.
  */
-const vivo = {
-  refetchInterval: ELEICAO.atualizacaoMs,
-  refetchIntervalInBackground: false,
-  refetchOnWindowFocus: true,
-  staleTime: 15_000,
-  // Mantém os dados anteriores na tela durante a próxima busca
-  placeholderData: <T>(anterior: T | undefined) => anterior,
+async function ler<T>(turno: 1 | 2, nome: string): Promise<T> {
+  const r = await fetch(`/resultados/t${turno}/${nome}.json`)
+  if (!r.ok) throw new Error(`${nome}: HTTP ${r.status}`)
+  return r.json()
+}
+
+const fixo = {
+  staleTime: Number.POSITIVE_INFINITY,
+  gcTime: 30 * 60_000,
 } as const
+
+const lugar = (cargo: CargoLive, uf: UF | null) =>
+  cargo === 'pres' ? 'br' : uf
 
 export const resultadoQuery = (
   cargo: CargoLive,
@@ -30,42 +38,34 @@ export const resultadoQuery = (
   turno: 1 | 2 = ELEICAO.turno,
 ) =>
   queryOptions({
-    queryKey: ['live', 'resultado', turno, cargo, cargo === 'pres' ? 'br' : uf],
+    queryKey: ['resultado', turno, cargo, lugar(cargo, uf)],
     queryFn: () =>
-      buscarResultado({
-        data: {
-          cargo,
-          uf: cargo === 'pres' ? undefined : (uf ?? undefined),
-          turno,
-        },
-      }),
+      ler<EstadoLive<ResultadoCargo>>(turno, `${cargo}-${lugar(cargo, uf)}`),
     enabled: cargo === 'pres' || !!uf,
-    ...vivo,
+    // Mantém o cargo anterior na tela enquanto o próximo carrega
+    placeholderData: (anterior: EstadoLive<ResultadoCargo> | undefined) =>
+      anterior,
+    ...fixo,
   })
 
 export const mapaQuery = (turno: 1 | 2 = ELEICAO.turno) =>
   queryOptions({
-    queryKey: ['live', 'mapa', turno],
-    queryFn: () => buscarMapa({ data: { turno } }),
-    ...vivo,
+    queryKey: ['mapa', turno],
+    queryFn: () => ler<EstadoLive<UfNoMapa[]>>(turno, 'mapa'),
+    ...fixo,
   })
 
+/** Evolução da apuração: só presidente e governador foram gravados */
 export const historicoQuery = (
   cargo: CargoLive,
   uf: UF | null,
   turno: 1 | 2 = ELEICAO.turno,
 ) =>
   queryOptions({
-    queryKey: ['live', 'historico', turno, cargo, cargo === 'pres' ? 'br' : uf],
+    queryKey: ['historico', turno, cargo, lugar(cargo, uf)],
     queryFn: () =>
-      buscarHistorico({
-        data: {
-          cargo,
-          uf: cargo === 'pres' ? undefined : (uf ?? undefined),
-          turno,
-        },
-      }),
-    ...vivo,
+      ler<Snapshot[]>(turno, `historico-${cargo}-${lugar(cargo, uf)}`),
+    ...fixo,
   })
 
 /** Contorno dos municípios (arquivo estático, não muda durante a apuração) */
@@ -83,36 +83,31 @@ export const malhaQuery = (uf: UF | 'BR') =>
 
 export const apuracaoMunicipiosQuery = (uf: UF, turno: 1 | 2 = ELEICAO.turno) =>
   queryOptions({
-    queryKey: ['live', 'municipios', turno, uf],
-    queryFn: () => buscarApuracaoMunicipios({ data: { uf, turno } }),
-    ...vivo,
+    queryKey: ['apuracao', turno, uf],
+    queryFn: () => ler<EstadoLive<ApuracaoMunicipios>>(turno, `apuracao-${uf}`),
+    ...fixo,
   })
 
-export const resultadoMunicipioQuery = (
+/** Os mais votados de cada cidade do estado, num arquivo só por cargo */
+export const votosMunicipiosQuery = (
   cargo: CargoLive,
   uf: UF,
-  municipio: string | null,
   turno: 1 | 2 = ELEICAO.turno,
 ) =>
   queryOptions({
-    queryKey: ['live', 'municipio', turno, cargo, uf, municipio],
-    queryFn: () =>
-      buscarResultadoMunicipio({
-        data: { cargo, uf, municipio: municipio ?? '', turno },
-      }),
-    enabled: !!municipio,
-    ...vivo,
-    // Trocar de cidade não deve mostrar a anterior
-    placeholderData: undefined,
+    queryKey: ['cidades', turno, cargo, uf],
+    queryFn: () => ler<VotosMunicipios>(turno, `cidades-${cargo}-${uf}`),
+    // Estado sem 2º turno para governador não tem arquivo
+    retry: false,
+    ...fixo,
   })
 
-/** Retrato de todas as cidades (muda a cada ~10 min) */
+/** Presidente em todas as cidades */
 export const mapaCidadesQuery = (turno: 1 | 2 = ELEICAO.turno) =>
   queryOptions({
-    queryKey: ['live', 'mapa-cidades', turno],
-    queryFn: () => buscarMapaCidades({ data: { turno } }),
-    ...vivo,
-    refetchInterval: 60_000,
+    queryKey: ['mapa-cidades', turno],
+    queryFn: () => ler<MapaCidades>(turno, 'mapa-cidades'),
+    ...fixo,
   })
 
 /** Contorno de todas as cidades do Brasil (estático, ~250 KB comprimido) */

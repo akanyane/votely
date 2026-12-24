@@ -145,3 +145,44 @@ export type MapaCidades = {
    */
   cidades: Record<string, [number, number, number, number, number]>
 }
+
+/** public/resultados/t<turno>/cidades-<cargo>-<UF>.json (scripts/arquivo.ts) */
+export type VotosMunicipios = {
+  /** sq → [nome, partido] */
+  candidatos: Record<string, [string, string]>
+  /** código TSE → os mais votados: [sq, votos, % dos válidos] */
+  cidades: Record<string, [string, number, number][]>
+}
+
+export type EstadoLive<T> =
+  | { estado: 'aguardando' }
+  | { estado: 'sem_segundo_turno' }
+  | { estado: 'erro'; mensagem: string }
+  | { estado: 'ok'; dados: T; obtidoEm: string; desatualizado: boolean }
+
+export type UfNoMapa = {
+  uf: UF
+  pctSecoes: number
+  /** Totalização da UF concluída (tf = "s") */
+  final: boolean
+  validos: number
+  /** Válidos + brancos + nulos já apurados */
+  comparecimento: number
+  top: {
+    sq: string
+    nome: string
+    partido: string
+    pct: number
+    votos: number
+  }[]
+}
+
+/** Um ponto da apuração, gravado enquanto ela acontecia */
+export type Snapshot = {
+  /** ISO do horário da totalização */
+  t: string
+  /** % de seções totalizadas */
+  p: number
+  /** [sq, votos, pct] por candidato */
+  c: [string, number, number][]
+}

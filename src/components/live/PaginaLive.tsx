@@ -16,11 +16,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ELEICAO, type Turno } from '@/config/election'
 import type { BuscaLive } from '@/lib/live/busca'
 import { mapaQuery, resultadoQuery } from '@/lib/live/consultas'
-import type { CargoLive, ResultadoCargo } from '@/lib/live/tipos'
+import type {
+  CargoLive,
+  EstadoLive,
+  ResultadoCargo,
+  UfNoMapa,
+} from '@/lib/live/tipos'
 import { TurnoProvider, useTurno } from '@/lib/live/turno'
 import { isUf, nomeUf, type UF, UFS } from '@/lib/votely'
-import type { EstadoLive, UfNoMapa } from '@/server/live'
-import { AntesDaApuracao } from './AntesDaApuracao'
 import { CabecalhoLive } from './CabecalhoLive'
 import { Carregando } from './Carregando'
 import { abrirWhatsApp, textoCompartilhar } from './compartilhar'
@@ -93,41 +96,19 @@ export function PaginaLive({ turno, s, onBusca }: Props) {
   const presOk = pres.data?.estado === 'ok' ? pres.data.dados : null
   const atualOk = atual.data?.estado === 'ok' ? atual.data : null
   const cabecalhoDados = atualOk?.dados ?? presOk
-  const naoIniciado = (r: typeof presOk) =>
-    !!r && r.andamento === 'nao_iniciada' && r.secoes.pct === 0 && !r.final
-  // Presidente só é liberado às 17h; se o cargo escolhido já tem dados,
-  // mostra os resultados em vez da tela de espera.
-  const atualComDados = !!atualOk && !naoIniciado(atualOk.dados)
 
   // ---------- fases da página ----------
   let conteudo: React.ReactNode
   if (!pres.data && pres.isPending) {
     conteudo = <Carregando />
-  } else if (
-    !atualComDados &&
-    (pres.data?.estado === 'aguardando' || naoIniciado(presOk))
-  ) {
-    conteudo = <AntesDaApuracao />
   } else if (!cabecalhoDados) {
     conteudo = (
       <ErroGeral tentando={pres.isFetching} onTentar={() => pres.refetch()} />
     )
   } else {
-    const desatualizado =
-      !!atualOk?.desatualizado ||
-      (atual.isError && !!atual.data) ||
-      pres.data?.estado === 'erro'
     conteudo = (
       <>
-        <StatusApuracao
-          resultado={cabecalhoDados}
-          desatualizado={desatualizado}
-          tentando={atual.isFetching}
-          onTentarDeNovo={() => {
-            atual.refetch()
-            pres.refetch()
-          }}
-        />
+        <StatusApuracao resultado={cabecalhoDados} />
 
         <div className="mb-5 flex items-center gap-3">
           <label
@@ -292,8 +273,7 @@ function ErroGeral({
         Não conseguimos carregar os resultados
       </h1>
       <p className="text-[17px] text-pretty text-muted-foreground">
-        O servidor do TSE pode estar sobrecarregado. A página tenta de novo
-        sozinha a cada 30 segundos.
+        Verifique a internet e tente de novo.
       </p>
       <Button
         onClick={onTentar}
@@ -399,8 +379,7 @@ function ConteudoAba({
 
       {d?.estado === 'erro' && (
         <Cartao role="alert" className="text-[17px]">
-          Não foi possível carregar este cargo agora. Tentamos de novo a cada 30
-          segundos.
+          Não foi possível carregar este cargo agora.
         </Cartao>
       )}
 

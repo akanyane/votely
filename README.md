@@ -99,33 +99,27 @@ Baixa os pacotes `foto_cand2026_{UF}_div.zip` (27 UFs + BR), cruza os arquivos `
 - **CDN do TSE:** o Akamai responde `403` para o `fetch` do Node/Bun e para `curl` simples. Só passa com `curl` em HTTP/1.1 e headers de navegador, e é por isso que o script usa o `curl` do sistema.
 - Ao final, o script lista quem ficou sem foto. Esses candidatos aparecem com o avatar de iniciais.
 
-## Votely Live (`/live`)
+## Resultados (`/live`)
 
-Resultados da apuração em tempo real, com os arquivos oficiais de divulgação do TSE ([docs/tse](docs/tse/README.md)).
+Tudo vem de arquivos fixos em `public/resultados/t<turno>/`. O site não consulta o TSE nem banco de dados, e continua funcionando se os arquivos de divulgação saírem do ar.
 
-```
-navegador ──(TanStack Query, 30 s)──► server functions GET (CDN: s-maxage=30)
-                                        │
-                                        ▼
-                         cache em memória + Upstash Redis (trava)
-                                        │  1 busca por arquivo a cada 30 s
-                                        ▼
-                         resultados.tse.jus.br (EA11 + EA20)
-```
-
-- **O navegador nunca fala com o TSE.** As server functions (`src/lib/live/api.ts`) normalizam os arquivos para um formato enxuto (`src/lib/live/tipos.ts`).
-- **Dentro das regras do TSE:** até 8 req/s por instância (o limite é 100), `ETag`/304, recuo exponencial, pausa de 11 min se vier 403/429 e nenhuma URL montada sem confirmação no `ele-c.json` (404 repetidos bloqueiam o IP).
-- **Se o TSE falhar,** o Live mostra os últimos dados válidos, marcados como desatualizados.
-- **Selos** ("Eleito", "Vai ao 2º turno", "Não eleito", "Suplente") **só quando o TSE informa**; nada é calculado.
-- **Histórico:** snapshots de presidente e governador no Redis, a cada nova versão.
-
-Configuração central em `src/config/election.ts` (turno e datas). O ambiente do TSE vem da variável `TSE_AMBIENTE` (`simulado`, padrão, ou `oficial`).
+| Arquivo | Conteúdo |
+|---|---|
+| `<cargo>-<UF>.json`, `pres-br.json` | Resultado do cargo |
+| `mapa.json` | Presidente por estado |
+| `cidades-<cargo>-<UF>.json` | Os 5 mais votados de cada cidade |
+| `mapa-cidades.json` | Presidente em todas as cidades |
+| `apuracao-<UF>.json` | % apurado de cada cidade |
+| `historico-<cargo>-<UF>.json` | Evolução da apuração (presidente e governador) |
 
 ```bash
-bun test                                  # usa fixtures reais do simulado
-bun run live:smoke                        # contra o TSE de verdade (simulado) e o Redis
-bun run live:carga --url <preview-url>    # teste de carga contra um deploy de preview
+bun run arquivo   # refaz a cópia a partir do TSE
+bun test          # usa fixtures reais do simulado
 ```
+
+> **O histórico não pode ser gerado de novo.** O TSE não publica a apuração parcial: o Votely gravou cada totalização durante as duas noites. Não apague `historico-*.json`.
+
+O leitor dos arquivos do TSE fica em `scripts/tse/` ([docs/tse](docs/tse/README.md)). Desde dezembro de 2026 eles vêm num envelope assinado (JWS).
 
 ## Versionamento
 
@@ -144,8 +138,8 @@ A cada push na `main`, o workflow `.github/workflows/release-please.yml` abre (o
 
 Qualquer hospedagem que rode TanStack Start serve. Duas dicas:
 
-- **Fotos fora do git.** São ~21 mil arquivos (~91 MB). Gere no build (`bun run fotos`) ou suba para um armazenamento de arquivos (R2, S3…). Verifique o limite de arquivos por deploy da sua hospedagem.
-- **Cache.** Fotos podem ter cache longo, porque não mudam. Os JSONs devem ter cache curto (horas), porque a situação das candidaturas muda durante a campanha.
+- **Fotos.** São ~21 mil arquivos (~91 MB). Gere no build (`bun run fotos`) ou suba para um armazenamento de arquivos (R2, S3…). Verifique o limite de arquivos por deploy da sua hospedagem.
+- **Cache.** Fotos podem ter cache longo, porque não mudam. Os resultados também não mudam mais.
 
 ---
 

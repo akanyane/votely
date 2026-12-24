@@ -7,17 +7,19 @@ import {
   setSystemTime,
   test,
 } from 'bun:test'
-import { _limparCache, obterComCache } from '@/server/cache'
-import { resultadoLive } from '@/server/live'
-import { _definirRedis } from '@/server/redis'
-import { resolverAcompanhamento, resolverAlvo } from '@/server/tse/eleicoes'
+import { _limparCache, obterComCache } from '../../scripts/tse/cache'
+import {
+  resolverAcompanhamento,
+  resolverAlvo,
+} from '../../scripts/tse/eleicoes'
 import {
   _reiniciarHttp,
   abrirEnvelope,
   buscarTse,
   ErroTse,
-} from '@/server/tse/http'
-import { configEleicoesSchema } from '@/server/tse/schemas'
+} from '../../scripts/tse/http'
+import { resultadoLive } from '../../scripts/tse/live'
+import { configEleicoesSchema } from '../../scripts/tse/schemas'
 import { lerFixture, parcial, textoFixture } from '../fixtures/tse/cenarios'
 
 const fetchOriginal = globalThis.fetch
@@ -46,8 +48,7 @@ const json = (corpo: unknown, headers: Record<string, string> = {}) =>
 beforeEach(() => {
   chamadas = []
   _limparCache()
-  _reiniciarHttp()
-  _definirRedis(null) // testes sem Redis; o cache em memória basta
+  _reiniciarHttp() // testes sem Redis; o cache em memória basta
   process.env.TSE_AMBIENTE = 'simulado'
 })
 

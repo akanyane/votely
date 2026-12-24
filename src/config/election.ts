@@ -25,9 +25,6 @@ export const ELEICAO = {
       liberacao: '2026-10-25T17:00:00-03:00',
     },
   },
-
-  /** Intervalo de atualização no navegador. */
-  atualizacaoMs: 30_000,
 } as const
 
 export const turnoAtual = (turno: Turno = ELEICAO.turno) =>

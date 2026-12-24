@@ -2,9 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect, useId, useState } from 'react'
 import { historicoQuery } from '@/lib/live/consultas'
 import { fmtHora, fmtPct } from '@/lib/live/formato'
-import type { ResultadoCargo } from '@/lib/live/tipos'
+import type { ResultadoCargo, Snapshot } from '@/lib/live/tipos'
 import type { UF } from '@/lib/votely'
-import type { Snapshot } from '@/server/historico'
 import { Cartao } from './partes'
 
 /** Mais que 3 linhas que se cruzam deixam de ser distinguíveis (dataviz) */

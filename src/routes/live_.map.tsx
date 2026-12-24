@@ -60,8 +60,8 @@ function PaginaMapa() {
           </p>
         )}
         <p className="mt-1 mb-5 text-[16px] text-pretty text-muted-foreground">
-          Cada cidade tem a cor do partido do candidato mais votado nela até
-          agora. Resultado parcial até o fim da totalização.
+          Cada cidade tem a cor do partido do candidato mais votado nela na
+          apuração.
         </p>
         <MapaCidadesBrasil />
         <footer className="mt-10 border-t border-border px-1 pt-6 pb-9 text-[16px] text-muted-foreground">
