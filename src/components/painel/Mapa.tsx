@@ -30,7 +30,9 @@ export function Mapa({ visao, d, ufs, sel, onSel, regiao, onRegiao }: Props) {
       <Cabeca
         numero="03"
         rotulo={visao === 'geral' ? 'MAPA' : 'REGIÕES'}
-        titulo={visao === 'geral' ? 'Mapa da apuração' : 'Resultado por região'}
+        titulo={
+          visao === 'geral' ? 'Mapa do resultado' : 'Resultado por região'
+        }
       >
         {visao === 'geral' && (
           <div className="flex flex-wrap gap-1.5">
@@ -58,7 +60,7 @@ export function Mapa({ visao, d, ufs, sel, onSel, regiao, onRegiao }: Props) {
       </Cabeca>
       <span className="-mt-3.5 text-[13px] text-[#8B90A3]">
         {visao === 'geral'
-          ? 'Cor indica quem lidera; intensidade, a margem.'
+          ? 'A cor mostra quem venceu; a intensidade, a margem.'
           : 'Votos válidos somados por região.'}
       </span>
 
@@ -79,11 +81,6 @@ export function Mapa({ visao, d, ufs, sel, onSel, regiao, onRegiao }: Props) {
             <div className="flex flex-wrap gap-3.5 text-[12px] text-[#8B90A3]">
               <Legenda cor="#3B82F6">{nomeA}</Legenda>
               <Legenda cor="#10B981">{nomeB}</Legenda>
-              <span>✓ Apuração concluída</span>
-              <span className="flex items-center gap-1.5">
-                <span className="h-0.5 w-3.5 bg-white/85" />
-                Apurado
-              </span>
             </div>
           </div>
           {sel && <Detalhe u={sel} d={d} />}
@@ -130,7 +127,7 @@ function Ladrilho({
       type="button"
       onClick={onClick}
       title={u.nome}
-      aria-label={`${u.nome}: ${u.lider ? `margem de ${pct(u.margemPct, 1)}` : 'sem votos'}, ${pct(u.p * 100, 0)} apurado`}
+      aria-label={`${u.nome}: ${u.lider ? `margem de ${pct(u.margemPct, 1)}` : 'empate'}`}
       aria-pressed={selecionado}
       className="relative flex aspect-square cursor-pointer flex-col items-center justify-center gap-0.5 overflow-hidden rounded-[9px] border p-0 text-[#F4F5F8] transition-all duration-350 hover:z-[2] hover:-translate-y-0.5 hover:scale-[1.06]"
       style={{
@@ -151,40 +148,12 @@ function Ladrilho({
       <span className="f-mono text-[9px] leading-none text-white/80">
         {u.lider ? pp1(u.margemPct) : '—'}
       </span>
-      <span className="absolute inset-x-[5px] bottom-1 h-0.5 overflow-hidden rounded-sm bg-black/35">
-        <span
-          className="block h-full bg-white/85 transition-[width] duration-800"
-          style={{ width: `${(u.p * 100).toFixed(1)}%` }}
-        />
-      </span>
-      {u.final && (
-        <span className="absolute top-[3px] left-[5px] text-[9px] leading-none text-white">
-          ✓
-        </span>
-      )}
     </button>
   )
 }
 
 function Detalhe({ u, d }: { u: UfPainel; d: Duelo }) {
-  const status = u.final
-    ? 'CONCLUÍDO'
-    : u.lider && u.margemPct < 3
-      ? 'DISPUTADO'
-      : 'EM APURAÇÃO'
-  const cores = {
-    CONCLUÍDO: 'bg-[rgba(16,185,129,0.14)] text-[#6EE7B7]',
-    DISPUTADO: 'bg-[rgba(239,68,68,0.12)] text-[#FCA5A5]',
-    'EM APURAÇÃO': 'bg-[rgba(148,163,184,0.12)] text-[#CBD5E1]',
-  }[status]
   const lider = u.lider ? nomeCurto(d[u.lider]) : null
-  const nota = !lider
-    ? 'Ainda não há votos apurados neste estado.'
-    : u.final
-      ? `${lider} vence no estado.`
-      : u.viradaPossivel
-        ? 'Pela estimativa de votos que faltam, o resultado no estado ainda pode mudar.'
-        : 'A vantagem já é maior que a estimativa de votos válidos que faltam.'
 
   return (
     <div className="flex min-w-0 flex-[1_1_270px] flex-col gap-4 rounded-2xl border border-white/[0.08] bg-[linear-gradient(180deg,#11131F,#0C0E16)] p-5 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.6)]">
@@ -196,26 +165,6 @@ function Detalhe({ u, d }: { u: UfPainel; d: Duelo }) {
           <span className="f-display text-[26px] leading-[1.05] font-bold tracking-[-0.01em] [font-stretch:78%]">
             {u.nome}
           </span>
-        </div>
-        <span
-          className={cn(
-            'f-mono rounded-md px-2 py-1 text-[10px] tracking-[0.08em] whitespace-nowrap',
-            cores,
-          )}
-        >
-          {status}
-        </span>
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <div className="flex justify-between text-[12px] text-[#8B90A3]">
-          <span>Apurado</span>
-          <span className="f-mono text-[#F4F5F8]">{pct(u.p * 100)}</span>
-        </div>
-        <div className="h-1 overflow-hidden rounded-full bg-white/[0.06]">
-          <div
-            className="h-full rounded-full bg-[#E2E8F0] transition-[width] duration-800"
-            style={{ width: `${u.p * 100}%` }}
-          />
         </div>
       </div>
       <div className="flex flex-col gap-3.5">
@@ -234,13 +183,10 @@ function Detalhe({ u, d }: { u: UfPainel; d: Duelo }) {
           rotulo="Vantagem"
           valor={lider ? `${lider.split(' ')[0]} ${num(u.margemVotos)}` : '—'}
         />
-        <Celula
-          rotulo="A apurar (estimativa)"
-          valor={u.final ? '0' : u.restam === null ? '—' : `~${num(u.restam)}`}
-        />
+        <Celula rotulo="Votos válidos" valor={num(u.validos)} />
       </div>
       <p className="text-[13px] leading-normal text-pretty text-[#8B90A3]">
-        {nota}
+        {lider ? `${lider} venceu no estado.` : 'Os dois empataram no estado.'}
       </p>
     </div>
   )
@@ -322,15 +268,14 @@ function Regioes({ d, ufs }: { d: Duelo; ufs: UfPainel[] }) {
             <div className="f-mono flex justify-between gap-2 text-[12px]">
               <span className="text-[#93C5FD]">{pct(r.aPct)}</span>
               <span className="text-center text-[#8B90A3]">
-                {pct(r.apurado, 1)} apurado · {pct(r.participacao, 1)} dos votos
-                do país
+                {pct(r.participacao, 1)} dos votos do país
               </span>
               <span className="text-[#6EE7B7]">{pct(r.bPct)}</span>
             </div>
           </div>
           <div className="flex min-w-[150px] flex-col items-end gap-[3px] max-[640px]:items-start">
             <span className="text-[11px] tracking-[0.06em] text-[#8B90A3] uppercase">
-              Lidera
+              Mais votado
             </span>
             <span
               className="f-display text-[16px] font-bold [font-stretch:80%]"
@@ -346,7 +291,7 @@ function Regioes({ d, ufs }: { d: Duelo; ufs: UfPainel[] }) {
               {r.lider ? nomeCurto(d[r.lider]) : '—'}
             </span>
             <span className="f-mono text-[11px] text-[#8B90A3]">
-              {r.liderados.a}–{r.liderados.b} estados
+              {r.vencidos.a}–{r.vencidos.b} estados
             </span>
           </div>
         </div>

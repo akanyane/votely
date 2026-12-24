@@ -1,5 +1,5 @@
 /**
- * Configuração central do Votely Live. Tudo aqui é seguro para o navegador;
+ * Configuração central do Votely. Tudo aqui é seguro para o navegador;
  * o que é só do servidor (ambiente do TSE, credenciais) fica em
  * src/server/tse/ambiente.ts.
  */

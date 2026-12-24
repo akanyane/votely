@@ -13,7 +13,7 @@ export const Route = createFileRoute('/live_/1-turno')({
   },
   head: () => ({
     meta: [
-      { title: 'Votely Live · Resultado do 1º turno das Eleições 2026' },
+      { title: 'Resultado do 1º turno das Eleições 2026 · Votely' },
       {
         name: 'description',
         content:
@@ -21,7 +21,7 @@ export const Route = createFileRoute('/live_/1-turno')({
       },
       {
         property: 'og:title',
-        content: 'Votely Live · Resultado do 1º turno das Eleições 2026',
+        content: 'Resultado do 1º turno das Eleições 2026 · Votely',
       },
       {
         property: 'og:url',

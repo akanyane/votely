@@ -1,15 +1,12 @@
-import { fmtHora, fmtPct } from '@/lib/live/formato'
+import { fmtPct } from '@/lib/live/formato'
 import type { ResultadoCargo } from '@/lib/live/tipos'
 
-/**
- * Texto para o WhatsApp. SEMPRE inclui o % apurado e o horário, para quem
- * receber não confundir um resultado parcial com o final.
- */
+/** Texto para o WhatsApp, com a data para ninguém tomar por apuração nova */
 export function textoCompartilhar(titulo: string, r: ResultadoCargo): string {
-  const hora = fmtHora(r.totalizadoEm ?? r.geradoEm)
-  const status = r.final
-    ? `Resultado FINAL (${fmtPct(r.secoes.pct)} das seções apuradas, ${hora}).`
-    : `Resultado PARCIAL: ${fmtPct(r.secoes.pct)} das seções apuradas, atualizado às ${hora}. Ainda pode mudar.`
+  const data = new Date(r.totalizadoEm ?? r.geradoEm).toLocaleDateString(
+    'pt-BR',
+    { timeZone: 'America/Sao_Paulo' },
+  )
 
   const linhas =
     r.cargo === 'depfed' || r.cargo === 'depest'
@@ -23,12 +20,12 @@ export function textoCompartilhar(titulo: string, r: ResultadoCargo): string {
 
   return [
     `${titulo}${r.turno === 2 ? ' (2º turno)' : ''}`,
-    status,
+    `Resultado final das Eleições 2026 (${data}).`,
     '',
     ...linhas,
     '',
-    'Fonte: TSE · via Votely Live',
-    'https://votely.akanyane.dev/live',
+    'Fonte: TSE · via Votely',
+    `https://votely.akanyane.dev${r.turno === 2 ? '/live' : '/live/1-turno'}`,
   ].join('\n')
 }
 

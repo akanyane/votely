@@ -13,15 +13,15 @@ export const Route = createFileRoute('/live')({
   },
   head: () => ({
     meta: [
-      { title: 'Votely Live · Resultados das Eleições 2026' },
+      { title: 'Resultados das Eleições 2026 · Votely' },
       {
         name: 'description',
         content:
-          'Painel da apuração para presidente nas Eleições 2026, com dados oficiais do TSE: votos apurados, duelo, mapa por estado e evolução.',
+          'Resultado final para presidente nas Eleições 2026, com dados oficiais do TSE: votos apurados, duelo, mapa por estado e evolução.',
       },
       {
         property: 'og:title',
-        content: 'Votely Live · Resultados das Eleições 2026',
+        content: 'Resultados das Eleições 2026 · Votely',
       },
       { property: 'og:url', content: 'https://votely.akanyane.dev/live' },
     ],

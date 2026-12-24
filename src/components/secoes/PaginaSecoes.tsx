@@ -61,7 +61,7 @@ export function PaginaSecoes({ turno }: { turno: Turno }) {
   let conteudo: React.ReactNode
   if (q.isPending) conteudo = <Aviso>Carregando os boletins de urna…</Aviso>
   else if (q.isError)
-    conteudo = <Aviso>Não conseguimos carregar a análise agora.</Aviso>
+    conteudo = <Aviso>Não conseguimos carregar a análise.</Aviso>
   else if (!q.data)
     conteudo = (
       <Aviso>
@@ -96,7 +96,7 @@ export function PaginaSecoes({ turno }: { turno: Turno }) {
             className="flex min-h-11 items-center gap-0.5 pr-2 text-[15px] font-semibold text-[#8B90A3] no-underline hover:text-[#F4F5F8]"
           >
             <ChevronLeftIcon className="size-5" strokeWidth={2.4} />
-            Votely Live
+            Resultados
           </Link>
           <div className="flex rounded-[11px] border border-white/[0.08] bg-white/[0.04] p-[3px]">
             {([2, 1] as const).map((t) => (

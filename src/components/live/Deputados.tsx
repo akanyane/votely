@@ -105,15 +105,10 @@ export function Deputados({ r, tipo, onTipo, uf, ufNome }: Props) {
               {r.vagas} cadeiras de {cargoNome} em {ufNome}
             </p>
           </div>
-          {!r.final && (
-            <span className="inline-flex h-7 items-center rounded-full border border-input px-2.5 text-[14px] font-extrabold text-muted-foreground">
-              Parcial
-            </span>
-          )}
         </div>
         {r.cadeiras.length === 0 ? (
           <p className="text-[16px] text-muted-foreground">
-            O TSE ainda não distribuiu cadeiras nesta apuração.
+            Sem a divisão de cadeiras.
           </p>
         ) : (
           <>
@@ -169,13 +164,9 @@ export function Deputados({ r, tipo, onTipo, uf, ufNome }: Props) {
 
       <Cartao className="flex flex-col gap-3">
         <div>
-          <h3 className="text-[21px] font-extrabold">
-            {r.final ? 'Eleitos' : 'Em posição de eleição'}
-          </h3>
+          <h3 className="text-[21px] font-extrabold">Eleitos</h3>
           <p className="mt-0.5 text-[16px] text-pretty text-muted-foreground">
-            {r.final
-              ? 'Ordenados por número de votos.'
-              : 'Pela apuração até agora. A lista só é definitiva no fim da totalização.'}
+            Ordenados por número de votos.
           </p>
         </div>
         <div className="relative">
@@ -229,7 +220,7 @@ export function Deputados({ r, tipo, onTipo, uf, ufNome }: Props) {
             <p className="py-5 text-center text-[17px] text-muted-foreground">
               {q
                 ? `Nenhum nome encontrado para “${busca}”.`
-                : 'Ainda não há candidatos em posição de eleição.'}
+                : 'Sem a lista de eleitos.'}
             </p>
           )}
         </div>

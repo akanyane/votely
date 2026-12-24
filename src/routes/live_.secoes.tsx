@@ -9,7 +9,7 @@ export const Route = createFileRoute('/live_/secoes')({
   }),
   head: () => ({
     meta: [
-      { title: 'Seções fora da curva · Votely Live' },
+      { title: 'Seções fora da curva · Votely' },
       {
         name: 'description',
         content:

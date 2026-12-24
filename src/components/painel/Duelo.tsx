@@ -15,7 +15,7 @@ const ESTILO = {
     anel: 'conic-gradient(from 200deg,#3B82F6,#06B6D4,#3B82F6)',
     brilho: '0 0 36px rgba(59,130,246,0.35)',
     selo: 'bg-[rgba(59,130,246,0.15)] text-[#93C5FD]',
-    lidera: 'bg-[#3B82F6] text-white shadow-[0_0_14px_rgba(59,130,246,0.6)]',
+    venceu: 'bg-[#3B82F6] text-white shadow-[0_0_14px_rgba(59,130,246,0.6)]',
     numero:
       'bg-[linear-gradient(160deg,#BFDBFE,#3B82F6_45%,#06B6D4)] drop-shadow-[0_0_24px_rgba(59,130,246,0.25)]',
     linha: '#22D3EE',
@@ -24,7 +24,7 @@ const ESTILO = {
     anel: 'conic-gradient(from 20deg,#10B981,#6EE7B7,#10B981)',
     brilho: '0 0 36px rgba(16,185,129,0.3)',
     selo: 'bg-[rgba(16,185,129,0.15)] text-[#6EE7B7]',
-    lidera:
+    venceu:
       'bg-[#10B981] text-[#04140E] shadow-[0_0_14px_rgba(16,185,129,0.6)]',
     numero:
       'bg-[linear-gradient(160deg,#D1FAE5,#34D399_45%,#10B981)] drop-shadow-[0_0_24px_rgba(16,185,129,0.22)]',
@@ -47,27 +47,13 @@ export function Duelo({
   const lider: Lado = d.a.votos >= d.b.votos ? 'a' : 'b'
   const diff = Math.abs(d.a.pct - d.b.pct)
   const eleito = r.candidatos.find((c) => c.status === 'eleito')
-  const turno2 = r.turno === 2
-  const maior = Math.max(d.a.pct, d.b.pct)
-
-  const selo = r.final
-    ? 'RESULTADO FINAL'
-    : turno2
-      ? '2º TURNO · PARCIAL'
-      : maior > 50
-        ? 'TENDÊNCIA: DEFINIÇÃO NO 1º TURNO'
-        : 'TENDÊNCIA: 2º TURNO'
 
   const vaoAoSegundo = r.candidatos.filter((c) => c.status === 'segundo_turno')
   const frase = eleito
-    ? `Resultado definido pelo TSE: ${nomeCurto(eleito)} vence a eleição.`
+    ? `${nomeCurto(eleito)} foi eleito, segundo a totalização final do TSE.`
     : vaoAoSegundo.length === 2
-      ? `Nenhum candidato superou 50% dos votos válidos: ${nomeCurto(vaoAoSegundo[0])} e ${nomeCurto(vaoAoSegundo[1])} disputam o 2º turno.`
-      : turno2
-        ? `${nomeCurto(d[lider])} lidera por ${pct(diff).replace('%', '')} p.p. Faltam ${pct(100 - r.secoes.pct)} das urnas.`
-        : maior > 50
-          ? `${nomeCurto(d[lider])} supera 50% dos votos válidos.`
-          : `Nenhum candidato supera 50% dos votos válidos. Faltam ${pct(50 - maior).replace('%', '')} p.p. para o líder.`
+      ? `Nenhum candidato superou 50% dos votos válidos: ${nomeCurto(vaoAoSegundo[0])} e ${nomeCurto(vaoAoSegundo[1])} foram ao 2º turno.`
+      : null
 
   return (
     <section
@@ -87,7 +73,7 @@ export function Duelo({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="painel-rotulo">02 / DUELO PRESIDENCIAL</span>
           <span className="f-mono rounded-full border border-white/[0.12] px-2.5 py-1 text-[11px] tracking-[0.08em] whitespace-nowrap text-[#CBD5E1]">
-            {selo}
+            RESULTADO FINAL
           </span>
         </div>
 
@@ -97,7 +83,7 @@ export function Duelo({
               key={lado}
               lado={lado}
               c={d[lado]}
-              lidera={lider === lado}
+              venceu={lider === lado}
               ufs={ufs}
               pontos={pontos}
               ordem={lado === 'a' ? 1 : 3}
@@ -171,14 +157,14 @@ export function Duelo({
 function Candidato({
   lado,
   c,
-  lidera,
+  venceu,
   ufs,
   pontos,
   ordem,
 }: {
   lado: Lado
   c: CandidatoLive
-  lidera: boolean
+  venceu: boolean
   ufs: UfPainel[]
   pontos: PontoSerie[]
   ordem: number
@@ -186,10 +172,6 @@ function Candidato({
   const e = ESTILO[lado]
   const dir = lado === 'b'
   const outro: Lado = lado === 'a' ? 'b' : 'a'
-
-  // Variação desde a totalização anterior do TSE
-  const [ant, ult] = pontos.slice(-2)
-  const delta = ant && ult ? ult[lado] - ant[lado] : null
 
   const meus = ufs.filter((u) => u.lider === lado)
   const melhor = meus.reduce<UfPainel | null>(
@@ -204,7 +186,7 @@ function Candidato({
   const celulas = [
     { rotulo: 'Votos', valor: num(c.votos) },
     {
-      rotulo: 'Estados liderados',
+      rotulo: 'Estados vencidos',
       valor: ufs.length ? `${meus.length} de 27` : '—',
     },
     {
@@ -254,14 +236,14 @@ function Candidato({
             >
               {c.partido} · {c.numero}
             </span>
-            {lidera && (
+            {venceu && (
               <span
                 className={cn(
                   'f-mono rounded-md px-2 py-[3px] text-[11px] tracking-[0.08em]',
-                  e.lidera,
+                  e.venceu,
                 )}
               >
-                {c.status === 'eleito' ? 'ELEITO' : 'LIDERANDO'}
+                {c.status === 'eleito' ? 'ELEITO' : 'MAIS VOTADO'}
               </span>
             )}
           </div>
@@ -287,17 +269,6 @@ function Candidato({
           <Animado valor={c.pct} formato={(n) => pct(n)} />
         </div>
         <div className={cn('flex flex-col gap-1.5 pb-1.5', dir && 'items-end')}>
-          <span
-            className="f-mono text-[12px]"
-            style={{
-              color:
-                delta === null ? '#8B90A3' : delta >= 0 ? '#6EE7B7' : '#FCA5A5',
-            }}
-          >
-            {delta === null
-              ? 'aguardando'
-              : `${delta >= 0 ? '▲ +' : '▼ '}${pct(delta).replace('%', '')} p.p.`}
-          </span>
           <Faisca valores={pontos.map((p) => p[lado])} cor={e.linha} />
         </div>
       </div>

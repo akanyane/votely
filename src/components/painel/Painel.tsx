@@ -18,7 +18,7 @@ import type { UF } from '@/lib/votely'
 import { Apuracao } from './Apuracao'
 import { Apertados, Demais, Evolucao } from './Detalhes'
 import { Duelo } from './Duelo'
-import { Feed, Letreiro } from './Feed'
+import { Feed } from './Feed'
 import { Mapa } from './Mapa'
 
 /** Painel da apuração de presidente (/live e, para o 1º turno, /live/1-turno) */
@@ -44,12 +44,7 @@ export function Painel({ turno = ELEICAO.turno }: { turno?: Turno }) {
   )
 
   const eventos = useMemo(
-    () =>
-      d
-        ? eventosDoHistorico(pontos, d)
-            .sort((x, y) => y.t - x.t)
-            .slice(0, 18)
-        : [],
+    () => (d ? eventosDoHistorico(pontos, d) : []),
     [pontos, d],
   )
 
@@ -65,11 +60,11 @@ export function Painel({ turno = ELEICAO.turno }: { turno?: Turno }) {
   if (!pres.data && pres.isPending) {
     conteudo = <Aviso>Carregando os resultados…</Aviso>
   } else if (!r || !d) {
-    conteudo = <Aviso>Não conseguimos carregar os resultados agora.</Aviso>
+    conteudo = <Aviso>Não conseguimos carregar os resultados.</Aviso>
   } else {
     conteudo = (
       <>
-        <Apuracao r={r} pontos={pontos} />
+        <Apuracao r={r} />
         <Duelo r={r} d={d} ufs={ufs} pontos={pontos} />
         <div className="flex flex-wrap items-stretch gap-4">
           <Mapa
@@ -125,7 +120,6 @@ export function Painel({ turno = ELEICAO.turno }: { turno?: Turno }) {
       />
 
       <div className="relative z-[1]">
-        <Letreiro eventos={eventos} />
         <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-[clamp(16px,3vw,36px)] pt-[22px] pb-12">
           <header className="flex flex-wrap items-center justify-between gap-4 pb-1.5">
             <Link
@@ -176,7 +170,7 @@ export function Painel({ turno = ELEICAO.turno }: { turno?: Turno }) {
           </header>
 
           <nav
-            aria-label="Outras páginas do Live"
+            aria-label="Outras páginas de resultados"
             className="-mt-1 flex flex-wrap gap-2"
           >
             {turno === 1 && ELEICAO.turno === 2 ? (

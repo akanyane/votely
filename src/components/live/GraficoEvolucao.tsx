@@ -112,7 +112,7 @@ export function GraficoEvolucao({ r, uf }: Props) {
         <h3 className="text-[21px] font-extrabold">Evolução da apuração</h3>
         <p className="mt-0.5 text-[16px] text-muted-foreground">
           % dos votos válidos dos 3 primeiros para {nomeCargo}, conforme as
-          seções são apuradas.
+          seções foram apuradas.
         </p>
       </div>
 
@@ -137,7 +137,7 @@ export function GraficoEvolucao({ r, uf }: Props) {
       </ul>
       <p className="-mt-1 text-[14px] text-muted-foreground" aria-live="polite">
         Com {fmtPct(atual.p)} das seções apuradas · {fmtHora(atual.t)}
-        {foco === null ? ' (mais recente)' : ''}
+        {foco === null ? ' (resultado final)' : ''}
       </p>
 
       <div
