@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.0](https://github.com/akanyane/votely/compare/v1.4.0...v1.5.0) (2026-12-24)
+
+
+### Funcionalidades
+
+* **live:** troca a linguagem de ao vivo pela de arquivo ([1200c5b](https://github.com/akanyane/votely/commit/1200c5be5925c0f8280e506eb4a9baa2a1603e16))
+* **live:** troca a linguagem de ao vivo pela de arquivo ([6a84abc](https://github.com/akanyane/votely/commit/6a84abc516205eb2bc4a50ffea23101b82af67ca))
+
 ## [1.4.0](https://github.com/akanyane/votely/compare/v1.3.0...v1.4.0) (2026-12-24)
 
 
