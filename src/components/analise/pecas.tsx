@@ -95,3 +95,19 @@ export function Mais({
     </div>
   )
 }
+
+export const Titulo = ({ children }: { children: ReactNode }) => (
+  <h3 className="m-0 text-[17px] font-bold text-pretty">{children}</h3>
+)
+
+export const Fonte = ({
+  href,
+  children,
+}: {
+  href: string
+  children: ReactNode
+}) => (
+  <a href={href} target="_blank" rel="noreferrer" className="text-[#67E8F9]">
+    {children}
+  </a>
+)

@@ -26,6 +26,7 @@ import type { ConferenciaTurno } from '@/lib/conferencia'
 import { nomeCurto } from '@/lib/painel/dados'
 import { cn } from '@/lib/utils'
 import { normalizar, UFS } from '@/lib/votely'
+import { Auditorias } from './Auditorias'
 import { Linha, Mais, Tabela, TEXTO } from './pecas'
 import { Transferencia } from './Transferencia'
 
@@ -107,6 +108,7 @@ function Conteudo({ d }: { d: AnaliseTurnos }) {
       <Cidades d={d} nA={nA} nB={nB} />
       <Secoes d={d} nA={nA} nB={nB} />
       <Conferencia d={d} nA={nA} />
+      <Auditorias />
       <Limites />
     </>
   )
