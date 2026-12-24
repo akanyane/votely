@@ -18,6 +18,7 @@
     "mapa:malha": "bun scripts/mapa-cidades-malha.ts",
     "mapa:cidades": "bun scripts/mapa-cidades.ts",
     "presidios": "bun scripts/presidios.ts",
+    "turnos": "bun scripts/turnos.ts",
     "secoes": "bun scripts/secoes.ts"
   },
   "dependencies": {

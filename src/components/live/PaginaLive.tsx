@@ -2,7 +2,7 @@
 import { type UseQueryResult, useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ChevronRightIcon, MessageCircleIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
@@ -14,7 +14,6 @@ import {
 } from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ELEICAO, type Turno } from '@/config/election'
-import { type ColinhaSalva, lerColinha } from '@/lib/colinha'
 import type { BuscaLive } from '@/lib/live/busca'
 import { mapaQuery, resultadoQuery } from '@/lib/live/consultas'
 import type { CargoLive, ResultadoCargo } from '@/lib/live/tipos'
@@ -37,8 +36,9 @@ import {
 import { MapaMunicipios } from './MapaMunicipios'
 import { MapaPresidente } from './MapaPresidente'
 import { Cartao } from './partes'
-import { type AbaLive, SeusCandidatos } from './SeusCandidatos'
 import { StatusApuracao } from './StatusApuracao'
+
+type AbaLive = 'pres' | 'gov' | 'sen' | 'dep'
 
 const ABAS: { id: AbaLive; rotulo: string }[] = [
   { id: 'pres', rotulo: 'Presidente' },
@@ -63,11 +63,9 @@ type Props = {
 export function PaginaLive({ turno, s, onBusca }: Props) {
   const turno2 = turno === 2
 
-  const [colinha, setColinha] = useState<ColinhaSalva | null>(null)
   const [mapaUf, setMapaUf] = useState<UF | null>(null)
-  useEffect(() => setColinha(lerColinha()), [])
 
-  const uf: UF = s.uf ?? colinha?.uf ?? 'SP'
+  const uf: UF = s.uf ?? 'SP'
   const abas = turno2
     ? ABAS.filter((a) => a.id === 'pres' || a.id === 'gov')
     : ABAS
@@ -173,61 +171,46 @@ export function PaginaLive({ turno, s, onBusca }: Props) {
           </Select>
         </div>
 
-        <div
-          className={`grid items-start gap-6 ${turno2 ? '' : 'lg:grid-cols-[minmax(0,1fr)_380px]'}`}
-        >
-          {!turno2 && (
-            <aside className="min-w-0 lg:sticky lg:top-[250px] lg:col-start-2 lg:row-start-1">
-              <SeusCandidatos
-                colinha={colinha?.turno === turno ? colinha : null}
-                onIr={(a, t) =>
-                  ir({ aba: a, uf: colinha?.uf, ...(t ? { dep: t } : {}) })
-                }
-              />
-            </aside>
-          )}
-
-          <main className="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1">
-            <Tabs
-              value={aba}
-              onValueChange={(v) => ir({ aba: v as AbaLive })}
-              className="gap-4"
+        <main className="flex min-w-0 flex-col gap-4">
+          <Tabs
+            value={aba}
+            onValueChange={(v) => ir({ aba: v as AbaLive })}
+            className="gap-4"
+          >
+            <TabsList
+              aria-label="Cargos"
+              className={`grid h-auto! w-full gap-1.5 rounded-xl bg-track p-1.5 ${turno2 ? 'grid-cols-2' : 'grid-cols-2 lg:grid-cols-4'}`}
             >
-              <TabsList
-                aria-label="Cargos"
-                className={`grid h-auto! w-full gap-1.5 rounded-xl bg-track p-1.5 ${turno2 ? 'grid-cols-2' : 'grid-cols-2 lg:grid-cols-4'}`}
-              >
-                {abas.map((a) => (
-                  <TabsTrigger
-                    key={a.id}
-                    value={a.id}
-                    className="h-[52px] rounded-lg text-[17px] font-extrabold text-muted-foreground data-active:bg-card data-active:text-foreground data-active:shadow-[0_1px_3px_rgba(0,0,0,.12)] dark:data-active:border-transparent dark:data-active:bg-card"
-                  >
-                    {a.rotulo}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
+              {abas.map((a) => (
+                <TabsTrigger
+                  key={a.id}
+                  value={a.id}
+                  className="h-[52px] rounded-lg text-[17px] font-extrabold text-muted-foreground data-active:bg-card data-active:text-foreground data-active:shadow-[0_1px_3px_rgba(0,0,0,.12)] dark:data-active:border-transparent dark:data-active:bg-card"
+                >
+                  {a.rotulo}
+                </TabsTrigger>
+              ))}
+            </TabsList>
 
-              <TabsContent
-                value={aba}
-                className="flex flex-col gap-4 text-[18px]"
-              >
-                <ConteudoAba
-                  aba={aba}
-                  uf={uf}
-                  dep={dep}
-                  consulta={atual}
-                  mapa={mapa.data}
-                  presOk={presOk}
-                  mapaUf={mapaUf ?? uf}
-                  onMapaUf={setMapaUf}
-                  gov1={gov1.data?.estado === 'ok' ? gov1.data.dados : null}
-                  onIr={ir}
-                />
-              </TabsContent>
-            </Tabs>
-          </main>
-        </div>
+            <TabsContent
+              value={aba}
+              className="flex flex-col gap-4 text-[18px]"
+            >
+              <ConteudoAba
+                aba={aba}
+                uf={uf}
+                dep={dep}
+                consulta={atual}
+                mapa={mapa.data}
+                presOk={presOk}
+                mapaUf={mapaUf ?? uf}
+                onMapaUf={setMapaUf}
+                gov1={gov1.data?.estado === 'ok' ? gov1.data.dados : null}
+                onIr={ir}
+              />
+            </TabsContent>
+          </Tabs>
+        </main>
       </>
     )
   }

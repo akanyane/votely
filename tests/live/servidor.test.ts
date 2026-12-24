@@ -136,8 +136,8 @@ describe('fluxo completo com o config real do simulado', () => {
       'sp-c0003-e021272-u.json': () =>
         json(textoFixture('sp-c0003-e021272-u.json')),
     })
-    const pres = await resultadoLive('pres', 'br')
-    const gov = await resultadoLive('gov', 'SP')
+    const pres = await resultadoLive('pres', 'br', 1)
+    const gov = await resultadoLive('gov', 'SP', 1)
     expect(pres.estado).toBe('ok')
     expect(gov.estado).toBe('ok')
     // Nenhuma URL fora do padrão (nenhum 404 provocado)
@@ -245,7 +245,7 @@ describe('cache', () => {
       'sp-c0003-e021272-u.json': () =>
         json(textoFixture('sp-c0003-e021272-u.json')),
     })
-    const antes = await resultadoLive('gov', 'SP')
+    const antes = await resultadoLive('gov', 'SP', 1)
     expect(antes).toMatchObject({ estado: 'ok', desatualizado: false })
 
     // 31 s depois, a nova versão chega truncada (JSON inválido)
@@ -254,7 +254,7 @@ describe('cache', () => {
       'ele-c.json': () => json(textoFixture('ele-c.json')),
       'sp-c0003-e021272-u.json': () => json('{"ele":"21272","carg":[{'),
     })
-    const depois = await resultadoLive('gov', 'SP')
+    const depois = await resultadoLive('gov', 'SP', 1)
     setSystemTime()
     expect(depois).toMatchObject({ estado: 'ok', desatualizado: true })
     if (depois.estado === 'ok' && antes.estado === 'ok') {

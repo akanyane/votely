@@ -83,7 +83,7 @@ export function AntesDaApuracao() {
             'h-14 w-full rounded-lg text-[19px] font-extrabold no-underline',
         })}
       >
-        Voltar para minha colinha
+        Voltar para o início
       </Link>
       <p className="text-[16px] text-pretty text-muted-foreground">
         Esta página se atualiza sozinha quando os primeiros resultados chegarem.

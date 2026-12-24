@@ -201,7 +201,7 @@ export function Painel({ turno = ELEICAO.turno }: { turno?: Turno }) {
           <header className="flex flex-wrap items-center justify-between gap-4 pb-1.5">
             <Link
               to="/"
-              aria-label="Votely: voltar à colinha"
+              aria-label="Votely: página inicial"
               className="flex items-center gap-3.5 text-inherit no-underline"
             >
               <div className="relative size-[42px] rounded-xl bg-[linear-gradient(135deg,#3B82F6,#06B6D4_50%,#10B981)] p-px shadow-[0_0_24px_rgba(6,182,212,0.25)]">

@@ -26,9 +26,6 @@ export const ELEICAO = {
     },
   },
 
-  /** Banner "A apuração começou" na colinha. */
-  bannerApuracao: true,
-
   /** Intervalo de atualização no navegador. */
   atualizacaoMs: 30_000,
 } as const
