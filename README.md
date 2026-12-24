@@ -37,7 +37,7 @@ As contas ficam em `src/lib/analise.ts` e são iguais para os dois candidatos:
 - **Previsto:** regressão, ponderada por votos válidos, do % no 2º turno pela votação do 1º em todas as cidades.
 - **Troca mínima:** ganho do candidato além dos votos dos demais candidatos, da queda de brancos e nulos e do aumento de votantes.
 - **Conferência:** cada boletim de urna × a votação oficial da mesma seção, voto a voto (`bun run conferencia` → `src/config/conferencia.json`).
-- **Para onde foram os votos:** frações, por candidato do 1º turno, que melhor explicam o 2º nas seções; mesmo método em 2022 e 2026 (`bun run transferencia` → `src/config/transferencia.json`). É estimativa: o voto é secreto.
+- **Para onde foram os votos:** frações, por candidato do 1º turno, que melhor explicam o 2º nas seções; mesmo método em 2022 e 2026 (`bun run transferencia` → `src/config/transferencia.json`). É estimativa: o voto é secreto. O mesmo script refaz a conta por tipo de cidade e compara os modelos de urna dentro de cada cidade.
 
 Um resultado fora do previsto não é prova de fraude, e um dentro do previsto não prova que nada aconteceu.
 

@@ -183,5 +183,123 @@
       "faltava": 8.124,
       "ganho": 7.433
     }
+  ],
+  "onde": {
+    "queda": [
+      {
+        "media": -0.641,
+        "bnLula": 75.208,
+        "quedaBn": 1.155
+      },
+      {
+        "media": 1.228,
+        "bnLula": 68.911,
+        "quedaBn": 1.03
+      },
+      {
+        "media": 2.012,
+        "bnLula": 68.42,
+        "quedaBn": 1.239
+      },
+      {
+        "media": 3.017,
+        "bnLula": 70.974,
+        "quedaBn": 1.222
+      },
+      {
+        "media": 4.216,
+        "bnLula": 67.333,
+        "quedaBn": 1.155
+      },
+      {
+        "media": 6.914,
+        "bnLula": 66.105,
+        "quedaBn": 1.125
+      }
+    ],
+    "forca": [
+      {
+        "media": 19.024,
+        "bnLula": 47.619,
+        "quedaBn": 0.711
+      },
+      {
+        "media": 24.723,
+        "bnLula": 53.102,
+        "quedaBn": 0.886
+      },
+      {
+        "media": 29.669,
+        "bnLula": 60.038,
+        "quedaBn": 0.908
+      },
+      {
+        "media": 33.607,
+        "bnLula": 67.413,
+        "quedaBn": 1.328
+      },
+      {
+        "media": 43.421,
+        "bnLula": 77.344,
+        "quedaBn": 1.545
+      },
+      {
+        "media": 55.539,
+        "bnLula": 76.94,
+        "quedaBn": 1.582
+      }
+    ],
+    "protesto": [
+      {
+        "media": -0.3,
+        "bnLula": 55.23,
+        "quedaBn": 0.721
+      },
+      {
+        "media": -0.014,
+        "bnLula": 60.71,
+        "quedaBn": 0.787
+      },
+      {
+        "media": 0.105,
+        "bnLula": 64.009,
+        "quedaBn": 0.971
+      },
+      {
+        "media": 0.243,
+        "bnLula": 70.427,
+        "quedaBn": 1.19
+      },
+      {
+        "media": 0.53,
+        "bnLula": 72.284,
+        "quedaBn": 1.423
+      },
+      {
+        "media": 1.244,
+        "bnLula": 72.389,
+        "quedaBn": 1.82
+      }
+    ]
+  },
+  "urnas": [
+    {
+      "modelo": "2013",
+      "secoes": 11325,
+      "dif": 0.132,
+      "margem": 0.149
+    },
+    {
+      "modelo": "2015",
+      "secoes": 86638,
+      "dif": 0.083,
+      "margem": 0.149
+    },
+    {
+      "modelo": "2022",
+      "secoes": 197326,
+      "dif": 0.067,
+      "margem": 0.071
+    }
   ]
 }
