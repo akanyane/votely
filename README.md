@@ -36,7 +36,7 @@ As contas ficam em `src/lib/analise.ts` e são iguais para os dois candidatos:
 
 - **Previsto:** regressão, ponderada por votos válidos, do % no 2º turno pela votação do 1º em todas as cidades.
 - **Troca mínima:** ganho do candidato além dos votos dos demais candidatos, da queda de brancos e nulos e do aumento de votantes.
-- **Conferência:** soma dos boletins de urna menos a votação oficial.
+- **Conferência:** cada boletim de urna × a votação oficial da mesma seção, voto a voto (`bun run conferencia` → `src/config/conferencia.json`).
 
 Um resultado fora do previsto não é prova de fraude, e um dentro do previsto não prova que nada aconteceu.
 
