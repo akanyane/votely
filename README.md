@@ -18,6 +18,7 @@ O Votely nasceu como a colinha digital de 2026 (disponível no histórico do git
 |---|---|
 | `/` | Resultado de presidente nos dois turnos e atalhos |
 | `/analise` | 1º × 2º turno em cada cidade e seção, conferência dos boletins de urna e comparação por modelo de urna |
+| `/partidos` | Eleitos por partido, no Brasil e em cada estado |
 | `/live` e `/live/1-turno` | Painel de presidente |
 | `/live/classico` e `/live/1-turno/classico` | Os demais cargos |
 | `/live/map` | Mapa por cidade |
@@ -114,6 +115,7 @@ Tudo vem de arquivos fixos em `public/resultados/t<turno>/`. O site não consult
 
 ```bash
 bun run arquivo   # refaz a cópia a partir do TSE
+bun run partidos  # soma os eleitos por partido (partidos.json)
 bun test          # usa fixtures reais do simulado
 ```
 

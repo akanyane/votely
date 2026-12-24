@@ -44,6 +44,21 @@ export function PaginaInicial() {
       </div>
 
       <Cartao className="flex flex-col gap-3 p-5">
+        <span className="painel-rotulo">ELEITOS POR PARTIDO</span>
+        <h2 className="painel-titulo m-0">Quantos cada partido elegeu</h2>
+        <p className="m-0 max-w-[760px] text-[15px] text-pretty text-[#B4B8C7]">
+          Deputados, senadores e governadores, no Brasil e em cada estado, com a
+          lista de eleitos.
+        </p>
+        <div className="flex flex-wrap gap-x-6">
+          <Link to="/partidos" className={ATALHO}>
+            Ver por partido
+            <ChevronRightIcon className="size-[18px]" />
+          </Link>
+        </div>
+      </Cartao>
+
+      <Cartao className="flex flex-col gap-3 p-5">
         <span className="painel-rotulo">ANÁLISE DOS VOTOS</span>
         <h2 className="painel-titulo m-0">Os números fecham?</h2>
         <p className="m-0 max-w-[760px] text-[15px] text-pretty text-[#B4B8C7]">
