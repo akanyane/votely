@@ -11,7 +11,12 @@ import { _limparCache, obterComCache } from '@/server/cache'
 import { resultadoLive } from '@/server/live'
 import { _definirRedis } from '@/server/redis'
 import { resolverAcompanhamento, resolverAlvo } from '@/server/tse/eleicoes'
-import { _reiniciarHttp, buscarTse, ErroTse } from '@/server/tse/http'
+import {
+  _reiniciarHttp,
+  abrirEnvelope,
+  buscarTse,
+  ErroTse,
+} from '@/server/tse/http'
 import { configEleicoesSchema } from '@/server/tse/schemas'
 import { lerFixture, parcial, textoFixture } from '../fixtures/tse/cenarios'
 
@@ -264,6 +269,15 @@ describe('cache', () => {
 })
 
 describe('cliente HTTP do TSE', () => {
+  test('abre o envelope assinado (JWS) e aceita JSON puro', () => {
+    const json = '{"nm":"São Tomé","pct":"1.5"}'
+    const b64 = (t: string) => Buffer.from(t).toString('base64url')
+    expect(abrirEnvelope(`${b64('{"alg":"EdDSA"}')}.${b64(json)}.abc`)).toBe(
+      json,
+    )
+    expect(abrirEnvelope(json)).toBe(json)
+  })
+
   test('rede fora do ar vira ErroTse', async () => {
     globalThis.fetch = mock(async () => {
       throw new TypeError('fetch failed')

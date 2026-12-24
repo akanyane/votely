@@ -28,6 +28,17 @@ type Resposta =
   | { tipo: 'ok'; corpo: string; etag: string | null }
   | { tipo: 'nao_modificado' }
 
+/**
+ * Desde dezembro de 2026 o TSE publica os .json num envelope assinado (JWS
+ * compacto: cabeçalho.conteúdo.assinatura). Devolve o conteúdo; o formato
+ * antigo, em JSON puro, passa direto. A assinatura não é conferida.
+ */
+export function abrirEnvelope(corpo: string) {
+  const partes = corpo.trim().split('.')
+  if (partes.length !== 3 || !/^[\w-]+$/.test(partes[0])) return corpo
+  return Buffer.from(partes[1], 'base64url').toString('utf8')
+}
+
 // ---------- ritmo global (token bucket) + concorrência ----------
 
 let fichas = MAX_POR_SEGUNDO
@@ -102,7 +113,7 @@ export async function buscarTse(
       registrarFalha(url, r.status)
       throw new ErroTse(`HTTP ${r.status}`, r.status)
     }
-    const corpo = await r.text()
+    const corpo = abrirEnvelope(await r.text())
     falhas.delete(url)
     return { tipo: 'ok', corpo, etag: r.headers.get('etag') }
   } catch (e) {
