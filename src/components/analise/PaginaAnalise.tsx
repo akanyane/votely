@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ChevronLeftIcon } from 'lucide-react'
-import { type ReactNode, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Moldura } from '@/components/painel/Moldura'
 import {
   AZUL,
@@ -26,9 +26,10 @@ import type { ConferenciaTurno } from '@/lib/conferencia'
 import { nomeCurto } from '@/lib/painel/dados'
 import { cn } from '@/lib/utils'
 import { normalizar, UFS } from '@/lib/votely'
+import { Linha, Mais, Tabela, TEXTO } from './pecas'
+import { Transferencia } from './Transferencia'
 
 const PAGINA = 50
-const TEXTO = 'm-0 max-w-[820px] text-[15px] text-pretty text-[#B4B8C7]'
 const CAMPO =
   'h-11 rounded-[10px] border border-white/10 bg-[#0E1019] px-3 text-[15px] text-[#F4F5F8]'
 
@@ -102,6 +103,7 @@ function Conteudo({ d }: { d: AnaliseTurnos }) {
     <>
       <Resumo d={d} nA={nA} nB={nB} />
       <Virada d={d} nA={nA} nB={nB} />
+      <Transferencia />
       <Cidades d={d} nA={nA} nB={nB} />
       <Secoes d={d} nA={nA} nB={nB} />
       <Conferencia d={d} nA={nA} />
@@ -250,7 +252,7 @@ function Cidades({ d, nA, nB }: Props) {
 
   return (
     <Cartao className="flex flex-col gap-4 p-5">
-      <Cabeca numero="02" rotulo="CIDADES" titulo="Procure a sua cidade" />
+      <Cabeca numero="03" rotulo="CIDADES" titulo="Procure a sua cidade" />
       <p className={TEXTO}>
         O <b className="text-[#F4F5F8]">previsto</b> usa só a votação do 1º
         turno: aprende como as cidades do país se comportaram e aplica a mesma
@@ -372,7 +374,7 @@ function Secoes({ d, nA, nB }: Props) {
   const { a, b } = d.trocas
   return (
     <Cartao className="flex flex-col gap-4 p-5">
-      <Cabeca numero="03" rotulo="SEÇÕES" titulo="Onde houve troca de lado">
+      <Cabeca numero="04" rotulo="SEÇÕES" titulo="Onde houve troca de lado">
         <div className="flex rounded-[11px] border border-white/[0.08] bg-white/[0.04] p-[3px]">
           {(
             [
@@ -462,7 +464,7 @@ function Conferencia({ d, nA }: { d: AnaliseTurnos; nA: string }) {
     <div className="grid gap-4 lg:grid-cols-2">
       <Cartao className="flex flex-col gap-4 p-5">
         <Cabeca
-          numero="04"
+          numero="05"
           rotulo="CONFERÊNCIA"
           titulo="Boletins × total oficial"
         />
@@ -485,7 +487,7 @@ function Conferencia({ d, nA }: { d: AnaliseTurnos; nA: string }) {
       </Cartao>
       <Cartao className="flex flex-col gap-4 p-5">
         <Cabeca
-          numero="05"
+          numero="06"
           rotulo="URNAS"
           titulo="O modelo da urna fez diferença?"
         />
@@ -549,96 +551,5 @@ function Troca({ v, nA, nB }: { v: Cidade; nA: string; nB: string }) {
       <Bolinha cor={a ? AZUL : VERDE} />
       {num(a || b)} p/ {a ? nA : nB}
     </span>
-  )
-}
-
-function Tabela({
-  colunas,
-  largura,
-  children,
-}: {
-  colunas: string[]
-  largura?: string
-  children: ReactNode
-}) {
-  return (
-    <div className="overflow-x-auto">
-      <table className={cn('w-full border-collapse text-[14px]', largura)}>
-        <thead>
-          <tr className="text-[12px] text-[#8B90A3]">
-            {colunas.map((c, i) => (
-              <th
-                key={c}
-                className={cn(
-                  'py-2 font-medium whitespace-nowrap',
-                  i ? 'pl-4 text-right' : 'text-left',
-                )}
-              >
-                {c}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>{children}</tbody>
-      </table>
-    </div>
-  )
-}
-
-function Linha({
-  titulo,
-  sub,
-  celulas,
-}: {
-  titulo: string
-  sub?: string
-  celulas: ReactNode[]
-}) {
-  return (
-    <tr className="border-t border-white/[0.06]">
-      <th scope="row" className="py-2.5 text-left font-medium">
-        {titulo}
-        {sub && (
-          <span className="block text-[12px] font-normal text-[#8B90A3]">
-            {sub}
-          </span>
-        )}
-      </th>
-      {celulas.map((c, i) => (
-        <td
-          // biome-ignore lint/suspicious/noArrayIndexKey: colunas fixas
-          key={i}
-          className="py-2.5 pl-4 text-right whitespace-nowrap tabular-nums"
-        >
-          {c}
-        </td>
-      ))}
-    </tr>
-  )
-}
-
-function Mais({
-  mostrados,
-  total,
-  onMais,
-}: {
-  mostrados: number
-  total: number
-  onMais: () => void
-}) {
-  if (!total) return null
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-3 text-[13px] text-[#8B90A3]">
-      {num(mostrados)} de {num(total)}
-      {mostrados < total && (
-        <button
-          type="button"
-          onClick={onMais}
-          className="min-h-11 cursor-pointer rounded-[10px] border border-white/10 bg-white/[0.03] px-4 text-[14px] font-medium text-[#F4F5F8] hover:bg-white/[0.08]"
-        >
-          Mostrar mais
-        </button>
-      )}
-    </div>
   )
 }
