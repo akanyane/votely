@@ -18,6 +18,7 @@
     "arquivo": "bun scripts/arquivo.ts",
     "partidos": "bun scripts/partidos.ts",
     "conferencia": "bun scripts/conferencia.ts",
+    "transferencia": "bun scripts/transferencia.ts",
     "turnos": "bun scripts/turnos.ts",
     "secoes": "bun scripts/secoes.ts"
   },
