@@ -1,0 +1,20 @@
+[
+  {
+    "turno": 1,
+    "comparadas": 499206,
+    "iguais": 499206,
+    "votos": 125275835,
+    "diferentes": [],
+    "soNoBoletim": 0,
+    "soNoOficial": 0
+  },
+  {
+    "turno": 2,
+    "comparadas": 499205,
+    "iguais": 499205,
+    "votos": 128236074,
+    "diferentes": [],
+    "soNoBoletim": 0,
+    "soNoOficial": 0
+  }
+]

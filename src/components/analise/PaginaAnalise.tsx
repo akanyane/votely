@@ -11,6 +11,7 @@ import {
   pct,
   VERDE,
 } from '@/components/painel/partes'
+import conferencia from '@/config/conferencia.json'
 import {
   type AnaliseTurnos,
   type Cidade,
@@ -21,6 +22,7 @@ import {
   votantes1,
   votantes2,
 } from '@/lib/analise'
+import type { ConferenciaTurno } from '@/lib/conferencia'
 import { nomeCurto } from '@/lib/painel/dados'
 import { cn } from '@/lib/utils'
 import { normalizar, UFS } from '@/lib/votely'
@@ -39,6 +41,11 @@ const consulta = {
   },
   staleTime: Number.POSITIVE_INFINITY,
 }
+
+const CONFERENCIA = conferencia as ConferenciaTurno[]
+/** Seções com votos diferentes ou presentes em só uma das fontes */
+const divergentes = (c: ConferenciaTurno) =>
+  c.diferentes.length + c.soNoBoletim + c.soNoOficial
 
 const p1 = (n: number) => pct(n, 1)
 const sinal = (n: number, casas = 1) =>
@@ -108,9 +115,7 @@ type Props = { d: AnaliseTurnos; nA: string; nB: string }
 function Resumo({ d, nA, nB }: Props) {
   const maior = (lado: 'a' | 'b') =>
     d.cidades.reduce((m, c) => (salto(c, lado) > salto(m, lado) ? c : m))
-  const bate = d.conferencia.every((c) =>
-    Object.values(c.diferenca).every((n) => n === 0),
-  )
+  const bate = CONFERENCIA.every((c) => divergentes(c) === 0)
   const cartoes = [
     { lado: 'a' as const, nome: nA, cor: AZUL },
     { lado: 'b' as const, nome: nB, cor: VERDE },
@@ -126,7 +131,7 @@ function Resumo({ d, nA, nB }: Props) {
         </span>
         <span className="text-[13px] text-pretty text-[#8B90A3]">
           {bate
-            ? 'Nenhum voto de diferença na soma nacional, nos dois turnos'
+            ? `Nenhum voto de diferença nas ${num(CONFERENCIA[0].comparadas)} seções do 1º turno e nas ${num(CONFERENCIA[1].comparadas)} do 2º`
             : 'Veja a diferença na conferência, abaixo'}
         </span>
       </Cartao>
@@ -462,27 +467,18 @@ function Conferencia({ d, nA }: { d: AnaliseTurnos; nA: string }) {
           titulo="Boletins × total oficial"
         />
         <p className={TEXTO}>
-          Somamos os boletins de todas as urnas e comparamos com a votação
-          oficial do país. Votos criados, perdidos ou passados de um candidato
-          para outro na totalização mudariam essa soma. As duas fontes são
-          publicadas pelo TSE: a conferência independente é comparar o boletim
-          impresso na seção com o do site.
+          Comparamos o boletim de cada urna com a votação oficial da mesma
+          seção: cada candidato, brancos e nulos. Votos criados, perdidos ou
+          passados de um candidato para outro na totalização apareceriam aqui.
+          As duas fontes são publicadas pelo TSE: a conferência independente é
+          comparar o boletim impresso na seção com o do site.
         </p>
-        <Tabela colunas={['Turno', 'Seções', 'Votos', 'Diferença']}>
-          {d.conferencia.map((c) => (
+        <Tabela colunas={['Turno', 'Seções', 'Votos', 'Seções diferentes']}>
+          {CONFERENCIA.map((c) => (
             <Linha
               key={c.turno}
               titulo={`${c.turno}º turno`}
-              celulas={[
-                num(c.secoes),
-                num(c.votos),
-                num(
-                  Object.values(c.diferenca).reduce(
-                    (t, n) => t + Math.abs(n),
-                    0,
-                  ),
-                ),
-              ]}
+              celulas={[num(c.comparadas), num(c.votos), num(divergentes(c))]}
             />
           ))}
         </Tabela>
