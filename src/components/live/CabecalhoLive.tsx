@@ -24,7 +24,7 @@ export function CabecalhoLive({
           Votely <span className="text-primary">Live</span>
         </div>
       </div>
-      <Pilula to="/">Colinha</Pilula>
+      <Pilula to="/">Início</Pilula>
     </header>
   )
 }

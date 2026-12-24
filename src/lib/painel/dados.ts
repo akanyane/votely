@@ -4,10 +4,13 @@
  * apresentado como tal. Quem venceu só vem do status do próprio TSE.
  */
 
-import type { CandidatoLive, ResultadoCargo } from '@/lib/live/tipos'
+import type {
+  CandidatoLive,
+  ResultadoCargo,
+  Snapshot,
+  UfNoMapa,
+} from '@/lib/live/tipos'
 import { nomeUf, type UF } from '@/lib/votely'
-import type { Snapshot } from '@/server/historico'
-import type { UfNoMapa } from '@/server/live'
 
 export type Regiao = 'Norte' | 'Nordeste' | 'Centro-Oeste' | 'Sudeste' | 'Sul'
 
@@ -217,45 +220,6 @@ export function eventosDoHistorico(pontos: PontoSerie[], d: Duelo): Evento[] {
         t: x.t,
         tag: 'VIRADA',
         texto: `${nomeCurto(frente)} passa ${nomeCurto(atras)} com ${pp(x.p)}% das urnas apuradas.`,
-      })
-    }
-  }
-  return ev
-}
-
-/** O que mudou nas UFs entre duas atualizações vistas nesta sessão */
-export function eventosEntre(
-  antes: UfPainel[],
-  depois: UfPainel[],
-  d: Duelo,
-  agora: number,
-): Evento[] {
-  const ev: Evento[] = []
-  for (const u of depois) {
-    const v = antes.find((x) => x.uf === u.uf)
-    if (!v) continue
-    const nome = (l: Lado) => nomeCurto(l === 'a' ? d.a : d.b)
-    if (v.lider && u.lider && v.lider !== u.lider) {
-      ev.push({
-        id: `vira-${u.uf}-${agora}`,
-        t: agora,
-        tag: 'VIRADA',
-        texto: `${u.nome} vira para ${nome(u.lider)} com ${Math.round(u.p * 100)}% apurado.`,
-      })
-    }
-    if (u.final && !v.final && u.lider) {
-      ev.push({
-        id: `fim-${u.uf}`,
-        t: agora,
-        tag: 'CONCLUÍDO',
-        texto: `${u.nome} conclui a apuração: ${nome(u.lider)} vence no estado.`,
-      })
-    } else if (u.p >= 0.9 && v.p < 0.9) {
-      ev.push({
-        id: `90-${u.uf}`,
-        t: agora,
-        tag: 'APURAÇÃO',
-        texto: `${u.nome} passa de 90% das urnas apuradas.`,
       })
     }
   }

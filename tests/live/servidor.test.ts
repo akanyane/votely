@@ -7,12 +7,19 @@ import {
   setSystemTime,
   test,
 } from 'bun:test'
-import { _limparCache, obterComCache } from '@/server/cache'
-import { resultadoLive } from '@/server/live'
-import { _definirRedis } from '@/server/redis'
-import { resolverAcompanhamento, resolverAlvo } from '@/server/tse/eleicoes'
-import { _reiniciarHttp, buscarTse, ErroTse } from '@/server/tse/http'
-import { configEleicoesSchema } from '@/server/tse/schemas'
+import { _limparCache, obterComCache } from '../../scripts/tse/cache'
+import {
+  resolverAcompanhamento,
+  resolverAlvo,
+} from '../../scripts/tse/eleicoes'
+import {
+  _reiniciarHttp,
+  abrirEnvelope,
+  buscarTse,
+  ErroTse,
+} from '../../scripts/tse/http'
+import { resultadoLive } from '../../scripts/tse/live'
+import { configEleicoesSchema } from '../../scripts/tse/schemas'
 import { lerFixture, parcial, textoFixture } from '../fixtures/tse/cenarios'
 
 const fetchOriginal = globalThis.fetch
@@ -41,8 +48,7 @@ const json = (corpo: unknown, headers: Record<string, string> = {}) =>
 beforeEach(() => {
   chamadas = []
   _limparCache()
-  _reiniciarHttp()
-  _definirRedis(null) // testes sem Redis; o cache em memória basta
+  _reiniciarHttp() // testes sem Redis; o cache em memória basta
   process.env.TSE_AMBIENTE = 'simulado'
 })
 
@@ -136,8 +142,8 @@ describe('fluxo completo com o config real do simulado', () => {
       'sp-c0003-e021272-u.json': () =>
         json(textoFixture('sp-c0003-e021272-u.json')),
     })
-    const pres = await resultadoLive('pres', 'br')
-    const gov = await resultadoLive('gov', 'SP')
+    const pres = await resultadoLive('pres', 'br', 1)
+    const gov = await resultadoLive('gov', 'SP', 1)
     expect(pres.estado).toBe('ok')
     expect(gov.estado).toBe('ok')
     // Nenhuma URL fora do padrão (nenhum 404 provocado)
@@ -245,7 +251,7 @@ describe('cache', () => {
       'sp-c0003-e021272-u.json': () =>
         json(textoFixture('sp-c0003-e021272-u.json')),
     })
-    const antes = await resultadoLive('gov', 'SP')
+    const antes = await resultadoLive('gov', 'SP', 1)
     expect(antes).toMatchObject({ estado: 'ok', desatualizado: false })
 
     // 31 s depois, a nova versão chega truncada (JSON inválido)
@@ -254,7 +260,7 @@ describe('cache', () => {
       'ele-c.json': () => json(textoFixture('ele-c.json')),
       'sp-c0003-e021272-u.json': () => json('{"ele":"21272","carg":[{'),
     })
-    const depois = await resultadoLive('gov', 'SP')
+    const depois = await resultadoLive('gov', 'SP', 1)
     setSystemTime()
     expect(depois).toMatchObject({ estado: 'ok', desatualizado: true })
     if (depois.estado === 'ok' && antes.estado === 'ok') {
@@ -264,6 +270,15 @@ describe('cache', () => {
 })
 
 describe('cliente HTTP do TSE', () => {
+  test('abre o envelope assinado (JWS) e aceita JSON puro', () => {
+    const json = '{"nm":"São Tomé","pct":"1.5"}'
+    const b64 = (t: string) => Buffer.from(t).toString('base64url')
+    expect(abrirEnvelope(`${b64('{"alg":"EdDSA"}')}.${b64(json)}.abc`)).toBe(
+      json,
+    )
+    expect(abrirEnvelope(json)).toBe(json)
+  })
+
   test('rede fora do ar vira ErroTse', async () => {
     globalThis.fetch = mock(async () => {
       throw new TypeError('fetch failed')

@@ -13,9 +13,9 @@ import { Toaster } from '@/components/ui/sonner'
 import stylesCss from '../styles.css?url'
 
 const SITE = 'https://votely.akanyane.dev'
-const TITULO = 'Votely · Sua colinha para as Eleições 2026'
+const TITULO = 'Votely · Resultados das Eleições 2026'
 const DESCRICAO =
-  'Monte a colinha com os números dos seus candidatos para as Eleições 2026, na ordem da urna, com dados e fotos oficiais do TSE. Grátis e apartidário.'
+  'Resultados das Eleições 2026 nos dois turnos e análise dos votos em cada cidade e seção do Brasil, com dados oficiais do TSE. Independente e apartidário.'
 
 // Dados estruturados para buscadores (schema.org)
 const JSON_LD = {
@@ -53,7 +53,7 @@ export const Route = createRootRoute({
       { property: 'og:image:height', content: '630' },
       {
         property: 'og:image:alt',
-        content: 'Votely: sua colinha para as Eleições 2026',
+        content: 'Votely: resultados das Eleições 2026',
       },
       { name: 'twitter:card', content: 'summary_large_image' },
       { name: 'twitter:title', content: TITULO },

@@ -19,21 +19,10 @@ type Props = {
   onSel: (uf: UF) => void
   regiao: Regiao | null
   onRegiao: (r: Regiao | null) => void
-  /** UFs que viraram há pouco (nesta sessão) */
-  viradas: Set<UF>
 }
 
 /** 03 · Mapa em ladrilhos (Visão Geral) ou resultado por região */
-export function Mapa({
-  visao,
-  d,
-  ufs,
-  sel,
-  onSel,
-  regiao,
-  onRegiao,
-  viradas,
-}: Props) {
+export function Mapa({ visao, d, ufs, sel, onSel, regiao, onRegiao }: Props) {
   const nomeA = nomeCurto(d.a)
   const nomeB = nomeCurto(d.b)
   return (
@@ -83,7 +72,6 @@ export function Mapa({
                   u={u}
                   selecionado={sel?.uf === u.uf}
                   apagado={!!regiao && regiao !== u.regiao}
-                  virou={viradas.has(u.uf)}
                   onClick={() => onSel(u.uf)}
                 />
               ))}
@@ -91,10 +79,6 @@ export function Mapa({
             <div className="flex flex-wrap gap-3.5 text-[12px] text-[#8B90A3]">
               <Legenda cor="#3B82F6">{nomeA}</Legenda>
               <Legenda cor="#10B981">{nomeB}</Legenda>
-              <span className="flex items-center gap-1.5">
-                <span className="size-[7px] rounded-full bg-[#F5B54A]" />
-                Virada recente
-              </span>
               <span>✓ Apuração concluída</span>
               <span className="flex items-center gap-1.5">
                 <span className="h-0.5 w-3.5 bg-white/85" />
@@ -102,7 +86,7 @@ export function Mapa({
               </span>
             </div>
           </div>
-          {sel && <Detalhe u={sel} d={d} virou={viradas.has(sel.uf)} />}
+          {sel && <Detalhe u={sel} d={d} />}
         </div>
       ) : (
         <Regioes d={d} ufs={ufs} />
@@ -130,13 +114,11 @@ function Ladrilho({
   u,
   selecionado,
   apagado,
-  virou,
   onClick,
 }: {
   u: UfPainel
   selecionado: boolean
   apagado: boolean
-  virou: boolean
   onClick: () => void
 }) {
   const rgb = u.lider === 'a' ? AZUL : VERDE
@@ -175,9 +157,6 @@ function Ladrilho({
           style={{ width: `${(u.p * 100).toFixed(1)}%` }}
         />
       </span>
-      {virou && (
-        <span className="absolute top-1 right-1 size-1.5 animate-[painel-pisca_1s_infinite] rounded-full bg-[#F5B54A] shadow-[0_0_8px_#F5B54A]" />
-      )}
       {u.final && (
         <span className="absolute top-[3px] left-[5px] text-[9px] leading-none text-white">
           ✓
@@ -187,17 +166,14 @@ function Ladrilho({
   )
 }
 
-function Detalhe({ u, d, virou }: { u: UfPainel; d: Duelo; virou: boolean }) {
+function Detalhe({ u, d }: { u: UfPainel; d: Duelo }) {
   const status = u.final
     ? 'CONCLUÍDO'
-    : virou
-      ? 'VIRADA'
-      : u.lider && u.margemPct < 3
-        ? 'DISPUTADO'
-        : 'EM APURAÇÃO'
+    : u.lider && u.margemPct < 3
+      ? 'DISPUTADO'
+      : 'EM APURAÇÃO'
   const cores = {
     CONCLUÍDO: 'bg-[rgba(16,185,129,0.14)] text-[#6EE7B7]',
-    VIRADA: 'bg-[rgba(245,181,74,0.14)] text-[#F5B54A]',
     DISPUTADO: 'bg-[rgba(239,68,68,0.12)] text-[#FCA5A5]',
     'EM APURAÇÃO': 'bg-[rgba(148,163,184,0.12)] text-[#CBD5E1]',
   }[status]

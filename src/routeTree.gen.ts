@@ -10,16 +10,23 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AnaliseRouteImport } from './routes/analise'
 import { Route as LiveRouteImport } from './routes/live'
 import { Route as Live1TurnoRouteImport } from './routes/live_.1-turno'
 import { Route as LiveClassicoRouteImport } from './routes/live_.classico'
 import { Route as LiveMapRouteImport } from './routes/live_.map'
 import { Route as LivePainelRouteImport } from './routes/live_.painel'
+import { Route as LiveSecoesRouteImport } from './routes/live_.secoes'
 import { Route as Live1TurnoClassicoRouteImport } from './routes/live_.1-turno_.classico'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnaliseRoute = AnaliseRouteImport.update({
+  id: '/analise',
+  path: '/analise',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LiveRoute = LiveRouteImport.update({
@@ -47,6 +54,11 @@ const LivePainelRoute = LivePainelRouteImport.update({
   path: '/live/painel',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LiveSecoesRoute = LiveSecoesRouteImport.update({
+  id: '/live_/secoes',
+  path: '/live/secoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Live1TurnoClassicoRoute = Live1TurnoClassicoRouteImport.update({
   id: '/live_/1-turno_/classico',
   path: '/live/1-turno/classico',
@@ -55,69 +67,83 @@ const Live1TurnoClassicoRoute = Live1TurnoClassicoRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/analise': typeof AnaliseRoute
   '/live': typeof LiveRoute
   '/live/1-turno': typeof Live1TurnoRoute
   '/live/classico': typeof LiveClassicoRoute
   '/live/map': typeof LiveMapRoute
   '/live/painel': typeof LivePainelRoute
+  '/live/secoes': typeof LiveSecoesRoute
   '/live/1-turno/classico': typeof Live1TurnoClassicoRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/analise': typeof AnaliseRoute
   '/live': typeof LiveRoute
   '/live/1-turno': typeof Live1TurnoRoute
   '/live/classico': typeof LiveClassicoRoute
   '/live/map': typeof LiveMapRoute
   '/live/painel': typeof LivePainelRoute
+  '/live/secoes': typeof LiveSecoesRoute
   '/live/1-turno/classico': typeof Live1TurnoClassicoRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/analise': typeof AnaliseRoute
   '/live': typeof LiveRoute
   '/live_/1-turno': typeof Live1TurnoRoute
   '/live_/classico': typeof LiveClassicoRoute
   '/live_/map': typeof LiveMapRoute
   '/live_/painel': typeof LivePainelRoute
+  '/live_/secoes': typeof LiveSecoesRoute
   '/live_/1-turno_/classico': typeof Live1TurnoClassicoRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/analise'
     | '/live'
     | '/live/1-turno'
     | '/live/classico'
     | '/live/map'
     | '/live/painel'
+    | '/live/secoes'
     | '/live/1-turno/classico'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/analise'
     | '/live'
     | '/live/1-turno'
     | '/live/classico'
     | '/live/map'
     | '/live/painel'
+    | '/live/secoes'
     | '/live/1-turno/classico'
   id:
     | '__root__'
     | '/'
+    | '/analise'
     | '/live'
     | '/live_/1-turno'
     | '/live_/classico'
     | '/live_/map'
     | '/live_/painel'
+    | '/live_/secoes'
     | '/live_/1-turno_/classico'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AnaliseRoute: typeof AnaliseRoute
   LiveRoute: typeof LiveRoute
   Live1TurnoRoute: typeof Live1TurnoRoute
   LiveClassicoRoute: typeof LiveClassicoRoute
   LiveMapRoute: typeof LiveMapRoute
   LivePainelRoute: typeof LivePainelRoute
+  LiveSecoesRoute: typeof LiveSecoesRoute
   Live1TurnoClassicoRoute: typeof Live1TurnoClassicoRoute
 }
 
@@ -128,6 +154,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/analise': {
+      id: '/analise'
+      path: '/analise'
+      fullPath: '/analise'
+      preLoaderRoute: typeof AnaliseRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/live': {
@@ -165,6 +198,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LivePainelRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/live_/secoes': {
+      id: '/live_/secoes'
+      path: '/live/secoes'
+      fullPath: '/live/secoes'
+      preLoaderRoute: typeof LiveSecoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/live_/1-turno_/classico': {
       id: '/live_/1-turno_/classico'
       path: '/live/1-turno/classico'
@@ -177,11 +217,13 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AnaliseRoute: AnaliseRoute,
   LiveRoute: LiveRoute,
   Live1TurnoRoute: Live1TurnoRoute,
   LiveClassicoRoute: LiveClassicoRoute,
   LiveMapRoute: LiveMapRoute,
   LivePainelRoute: LivePainelRoute,
+  LiveSecoesRoute: LiveSecoesRoute,
   Live1TurnoClassicoRoute: Live1TurnoClassicoRoute,
 }
 export const routeTree = rootRouteImport

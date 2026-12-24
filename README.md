@@ -4,53 +4,40 @@
 
 # Votely
 
-**A colinha digital para as Eleições 2026.**
+**O arquivo dos resultados das Eleições 2026.**
 
-Escolha seu estado, digite os números (ou busque pelo nome) e leve para a urna uma colinha impressa, sem erro e sem o celular na cabine.
-
-`1º turno · domingo, 4 de outubro de 2026`
+Os dois turnos, com dados oficiais do TSE, e uma análise dos votos em cada cidade e seção do país.
 
 </div>
 
 ---
 
-## Por que existe
+O Votely nasceu como a colinha digital de 2026 (disponível no histórico do git até a versão 1.2.0). Depois da eleição, virou o arquivo dos resultados.
 
-No dia da eleição, a urna pede **seis números em sequência**: deputado federal, deputado estadual, dois senadores, governador e presidente. Quem esquece um número, erra um dígito ou confunde a ordem acaba votando em outra pessoa ou anulando o voto sem perceber.
-
-O Votely resolve só isso, e faz com cuidado:
-
-- **Na ordem da urna.** Os cards seguem exatamente a sequência em que a urna pede os votos.
-- **Confere na hora.** Ao completar os dígitos, aparece a foto, o nome de urna e o partido do candidato. Número errado aparece como erro, na hora.
-- **"Não sei o número".** Busca por nome, partido ou número, sem se importar com acentos ou maiúsculas.
-- **Imprime pronto.** Folha A4 em preto e branco com **duas colinhas de meia folha** para recortar, uma para você e outra para quem quiser.
-- **Pensado para todo mundo.** Fontes grandes (Atkinson Hyperlegible, criada para baixa visão), alto contraste nos dois temas, alvos de toque ≥ 48 px e pouquíssimos passos. O público inclui pessoas mais velhas e com pouca familiaridade com tecnologia.
-- **Apartidário.** Paleta neutra, candidatos em ordem alfabética e nenhum destaque para ninguém.
-
-## O que ele faz
-
-| | |
+| Página | O que mostra |
 |---|---|
-| 🗳️ **6 cargos, 1 tela** | Deputado Federal (4 dígitos), Estadual/Distrital (5), Senador 1ª e 2ª vaga (3), Governador (2) e Presidente (2). |
-| 📷 **Foto oficial do TSE** | 20.983 fotos otimizadas em WebP. Quem não tem foto ganha um avatar com as iniciais. |
-| 🔎 **Busca sem acento** | "joao" encontra "JOÃO"; dá para buscar por sigla, nome do partido ou número. |
-| ⚠️ **Avisos úteis** | Número não encontrado, **mesmo candidato nas duas vagas de senador**, candidatura sub judice ou indeferida. |
-| ⬜ **Voto em branco** | Um toque, com a instrução de qual tecla apertar na urna. |
-| 🖨️ **Imprimir** | A4 com duas cópias e linha de recorte ✂️. Caixas vazias para anotar à mão o que faltar. |
-| 💬 **WhatsApp** | Compartilha a colinha em texto, pronta para mandar para a família. |
-| 💾 **Salvar neste aparelho** | Baixa a colinha como imagem PNG e guarda no navegador para continuar depois. |
-| 🌗 **Tema claro e escuro** | Segue o sistema no primeiro acesso e lembra a escolha. |
+| `/` | Resultado de presidente nos dois turnos e atalhos |
+| `/analise` | 1º × 2º turno em cada cidade e seção, conferência dos boletins de urna e comparação por modelo de urna |
+| `/live` e `/live/1-turno` | Painel de presidente |
+| `/live/classico` e `/live/1-turno/classico` | Os demais cargos |
+| `/live/map` | Mapa por cidade |
+| `/live/secoes` | Seções com 100% ou quase para um candidato e outros extremos |
 
-> 📵 **O celular não pode entrar na cabine de votação.** Por isso o foco do Votely é o papel: imprima ou anote.
+## Análise dos votos
 
-## Stack
+```bash
+bun run secoes --turno 1   # boletins de urna → public/data/secoes-t1.json
+bun run secoes --turno 2
+bun run turnos             # votação por seção → public/data/turnos.json
+```
 
-- **[TanStack Start](https://tanstack.com/start)**: SSR e roteamento por arquivos com TanStack Router
-- **[TanStack Form](https://tanstack.com/form)**: estado da colinha (UF + 6 votos)
-- **[shadcn/ui](https://ui.shadcn.com)** no estilo `base-nova`, com **[Base UI](https://base-ui.com)** como primitivos (Select, Dialog, Avatar, Button e OTPField)
-- **Tailwind CSS v4**, `cmdk` na busca, `sonner` nos avisos e `lucide-react` nos ícones
-- **Vite 8**, **TypeScript** e **Bun**
-- **sharp** para processar as fotos
+As contas ficam em `src/lib/analise.ts` e são iguais para os dois candidatos:
+
+- **Previsto:** regressão, ponderada por votos válidos, do % no 2º turno pela votação do 1º em todas as cidades.
+- **Troca mínima:** ganho do candidato além dos votos dos demais candidatos, da queda de brancos e nulos e do aumento de votantes.
+- **Conferência:** soma dos boletins de urna menos a votação oficial.
+
+Um resultado fora do previsto não é prova de fraude, e um dentro do previsto não prova que nada aconteceu.
 
 ## Começando
 
@@ -112,62 +99,27 @@ Baixa os pacotes `foto_cand2026_{UF}_div.zip` (27 UFs + BR), cruza os arquivos `
 - **CDN do TSE:** o Akamai responde `403` para o `fetch` do Node/Bun e para `curl` simples. Só passa com `curl` em HTTP/1.1 e headers de navegador, e é por isso que o script usa o `curl` do sistema.
 - Ao final, o script lista quem ficou sem foto. Esses candidatos aparecem com o avatar de iniciais.
 
-## Estrutura
+## Resultados (`/live`)
 
-```
-src/
-├── routes/
-│   ├── __root.tsx          # documento HTML, fontes, tema sem "piscar", Toaster
-│   └── index.tsx           # a página: form, cards, busca, colinha
-├── components/
-│   ├── ui/                 # shadcn/ui (Base UI); otp-field.tsx é próprio
-│   └── votely/             # CardUf, CardCargo, BuscaDialog, MinhaColinha,
-│                           # FolhaImpressao, imagemColinha (PNG em canvas)…
-├── lib/
-│   ├── votely.ts           # UFs, cargos na ordem da urna, tipos, consulta
-│   ├── candidatos.ts       # carrega /data/{UF}.json com cache
-│   └── tema.ts             # claro/escuro com prefers-color-scheme
-└── styles.css              # tokens do design (verde-petróleo + cinzas)
-scripts/
-├── candidatos.ts           # CSV do TSE → JSON por UF
-└── fotos.ts                # fotos do TSE → WebP
-```
+Tudo vem de arquivos fixos em `public/resultados/t<turno>/`. O site não consulta o TSE nem banco de dados, e continua funcionando se os arquivos de divulgação saírem do ar.
 
-## Decisões de design
-
-- **O papel é o produto final.** O celular fica do lado de fora da cabine, então imprimir, compartilhar e baixar a imagem são as ações principais.
-- **Nada aparece antes de escolher o estado.** Um passo de cada vez.
-- **Um campo de dígitos por cargo, igual à urna.** Cada casa é um `<input>` de verdade (OTPField do Base UI): aceita só números, cola de uma vez e anda sozinho para a próxima casa.
-- **Sem backend.** Dados públicos, iguais para todos e que só mudam quando o TSE atualiza não precisam de servidor.
-- **Acessibilidade primeiro.** Paleta desenhada para contraste ≥ 4,5:1 nos dois temas, `prefers-reduced-motion` respeitado e rótulos para leitores de tela em cada casa de dígito.
-
-## Votely Live (`/live`)
-
-Resultados da apuração em tempo real, com os arquivos oficiais de divulgação do TSE ([docs/tse](docs/tse/README.md)).
-
-```
-navegador ──(TanStack Query, 30 s)──► server functions GET (CDN: s-maxage=30)
-                                        │
-                                        ▼
-                         cache em memória + Upstash Redis (trava)
-                                        │  1 busca por arquivo a cada 30 s
-                                        ▼
-                         resultados.tse.jus.br (EA11 + EA20)
-```
-
-- **O navegador nunca fala com o TSE.** As server functions (`src/lib/live/api.ts`) normalizam os arquivos para um formato enxuto (`src/lib/live/tipos.ts`).
-- **Dentro das regras do TSE:** até 8 req/s por instância (o limite é 100), `ETag`/304, recuo exponencial, pausa de 11 min se vier 403/429 e nenhuma URL montada sem confirmação no `ele-c.json` (404 repetidos bloqueiam o IP).
-- **Se o TSE falhar,** o Live mostra os últimos dados válidos, marcados como desatualizados.
-- **Selos** ("Eleito", "Vai ao 2º turno", "Não eleito", "Suplente") **só quando o TSE informa**; nada é calculado.
-- **Histórico:** snapshots de presidente e governador no Redis, a cada nova versão.
-
-Configuração central em `src/config/election.ts` (turno, datas, banner "A apuração começou"). O ambiente do TSE vem da variável `TSE_AMBIENTE` (`simulado`, padrão, ou `oficial`).
+| Arquivo | Conteúdo |
+|---|---|
+| `<cargo>-<UF>.json`, `pres-br.json` | Resultado do cargo |
+| `mapa.json` | Presidente por estado |
+| `cidades-<cargo>-<UF>.json` | Os 5 mais votados de cada cidade |
+| `mapa-cidades.json` | Presidente em todas as cidades |
+| `apuracao-<UF>.json` | % apurado de cada cidade |
+| `historico-<cargo>-<UF>.json` | Evolução da apuração (presidente e governador) |
 
 ```bash
-bun test                                  # 45 testes com fixtures reais do simulado
-bun run live:smoke                        # contra o TSE de verdade (simulado) e o Redis
-bun run live:carga --url <preview-url>    # teste de carga contra um deploy de preview
+bun run arquivo   # refaz a cópia a partir do TSE
+bun test          # usa fixtures reais do simulado
 ```
+
+> **O histórico não pode ser gerado de novo.** O TSE não publica a apuração parcial: o Votely gravou cada totalização durante as duas noites. Não apague `historico-*.json`.
+
+O leitor dos arquivos do TSE fica em `scripts/tse/` ([docs/tse](docs/tse/README.md)). Desde dezembro de 2026 eles vêm num envelope assinado (JWS).
 
 ## Versionamento
 
@@ -186,14 +138,14 @@ A cada push na `main`, o workflow `.github/workflows/release-please.yml` abre (o
 
 Qualquer hospedagem que rode TanStack Start serve. Duas dicas:
 
-- **Fotos fora do git.** São ~21 mil arquivos (~91 MB). Gere no build (`bun run fotos`) ou suba para um armazenamento de arquivos (R2, S3…). Verifique o limite de arquivos por deploy da sua hospedagem.
-- **Cache.** Fotos podem ter cache longo, porque não mudam. Os JSONs devem ter cache curto (horas), porque a situação das candidaturas muda durante a campanha.
+- **Fotos.** São ~21 mil arquivos (~91 MB). Gere no build (`bun run fotos`) ou suba para um armazenamento de arquivos (R2, S3…). Verifique o limite de arquivos por deploy da sua hospedagem.
+- **Cache.** Fotos podem ter cache longo, porque não mudam. Os resultados também não mudam mais.
 
 ---
 
 <div align="center">
 
 **O Votely é independente e apartidário. Não é um aplicativo oficial da Justiça Eleitoral.**<br />
-Dados: TSE, Portal de Dados Abertos. Confira sempre as informações na tela da urna antes de confirmar.
+Dados: TSE, Portal de Dados Abertos. 
 
 </div>

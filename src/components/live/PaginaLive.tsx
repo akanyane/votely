@@ -2,7 +2,7 @@
 import { type UseQueryResult, useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ChevronRightIcon, MessageCircleIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
@@ -14,14 +14,16 @@ import {
 } from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ELEICAO, type Turno } from '@/config/election'
-import { type ColinhaSalva, lerColinha } from '@/lib/colinha'
 import type { BuscaLive } from '@/lib/live/busca'
 import { mapaQuery, resultadoQuery } from '@/lib/live/consultas'
-import type { CargoLive, ResultadoCargo } from '@/lib/live/tipos'
+import type {
+  CargoLive,
+  EstadoLive,
+  ResultadoCargo,
+  UfNoMapa,
+} from '@/lib/live/tipos'
 import { TurnoProvider, useTurno } from '@/lib/live/turno'
 import { isUf, nomeUf, type UF, UFS } from '@/lib/votely'
-import type { EstadoLive, UfNoMapa } from '@/server/live'
-import { AntesDaApuracao } from './AntesDaApuracao'
 import { CabecalhoLive } from './CabecalhoLive'
 import { Carregando } from './Carregando'
 import { abrirWhatsApp, textoCompartilhar } from './compartilhar'
@@ -37,8 +39,9 @@ import {
 import { MapaMunicipios } from './MapaMunicipios'
 import { MapaPresidente } from './MapaPresidente'
 import { Cartao } from './partes'
-import { type AbaLive, SeusCandidatos } from './SeusCandidatos'
 import { StatusApuracao } from './StatusApuracao'
+
+type AbaLive = 'pres' | 'gov' | 'sen' | 'dep'
 
 const ABAS: { id: AbaLive; rotulo: string }[] = [
   { id: 'pres', rotulo: 'Presidente' },
@@ -63,11 +66,9 @@ type Props = {
 export function PaginaLive({ turno, s, onBusca }: Props) {
   const turno2 = turno === 2
 
-  const [colinha, setColinha] = useState<ColinhaSalva | null>(null)
   const [mapaUf, setMapaUf] = useState<UF | null>(null)
-  useEffect(() => setColinha(lerColinha()), [])
 
-  const uf: UF = s.uf ?? colinha?.uf ?? 'SP'
+  const uf: UF = s.uf ?? 'SP'
   const abas = turno2
     ? ABAS.filter((a) => a.id === 'pres' || a.id === 'gov')
     : ABAS
@@ -95,41 +96,19 @@ export function PaginaLive({ turno, s, onBusca }: Props) {
   const presOk = pres.data?.estado === 'ok' ? pres.data.dados : null
   const atualOk = atual.data?.estado === 'ok' ? atual.data : null
   const cabecalhoDados = atualOk?.dados ?? presOk
-  const naoIniciado = (r: typeof presOk) =>
-    !!r && r.andamento === 'nao_iniciada' && r.secoes.pct === 0 && !r.final
-  // Presidente só é liberado às 17h; se o cargo escolhido já tem dados,
-  // mostra os resultados em vez da tela de espera.
-  const atualComDados = !!atualOk && !naoIniciado(atualOk.dados)
 
   // ---------- fases da página ----------
   let conteudo: React.ReactNode
   if (!pres.data && pres.isPending) {
     conteudo = <Carregando />
-  } else if (
-    !atualComDados &&
-    (pres.data?.estado === 'aguardando' || naoIniciado(presOk))
-  ) {
-    conteudo = <AntesDaApuracao />
   } else if (!cabecalhoDados) {
     conteudo = (
       <ErroGeral tentando={pres.isFetching} onTentar={() => pres.refetch()} />
     )
   } else {
-    const desatualizado =
-      !!atualOk?.desatualizado ||
-      (atual.isError && !!atual.data) ||
-      pres.data?.estado === 'erro'
     conteudo = (
       <>
-        <StatusApuracao
-          resultado={cabecalhoDados}
-          desatualizado={desatualizado}
-          tentando={atual.isFetching}
-          onTentarDeNovo={() => {
-            atual.refetch()
-            pres.refetch()
-          }}
-        />
+        <StatusApuracao resultado={cabecalhoDados} />
 
         <div className="mb-5 flex items-center gap-3">
           <label
@@ -173,61 +152,46 @@ export function PaginaLive({ turno, s, onBusca }: Props) {
           </Select>
         </div>
 
-        <div
-          className={`grid items-start gap-6 ${turno2 ? '' : 'lg:grid-cols-[minmax(0,1fr)_380px]'}`}
-        >
-          {!turno2 && (
-            <aside className="min-w-0 lg:sticky lg:top-[250px] lg:col-start-2 lg:row-start-1">
-              <SeusCandidatos
-                colinha={colinha?.turno === turno ? colinha : null}
-                onIr={(a, t) =>
-                  ir({ aba: a, uf: colinha?.uf, ...(t ? { dep: t } : {}) })
-                }
-              />
-            </aside>
-          )}
-
-          <main className="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1">
-            <Tabs
-              value={aba}
-              onValueChange={(v) => ir({ aba: v as AbaLive })}
-              className="gap-4"
+        <main className="flex min-w-0 flex-col gap-4">
+          <Tabs
+            value={aba}
+            onValueChange={(v) => ir({ aba: v as AbaLive })}
+            className="gap-4"
+          >
+            <TabsList
+              aria-label="Cargos"
+              className={`grid h-auto! w-full gap-1.5 rounded-xl bg-track p-1.5 ${turno2 ? 'grid-cols-2' : 'grid-cols-2 lg:grid-cols-4'}`}
             >
-              <TabsList
-                aria-label="Cargos"
-                className={`grid h-auto! w-full gap-1.5 rounded-xl bg-track p-1.5 ${turno2 ? 'grid-cols-2' : 'grid-cols-2 lg:grid-cols-4'}`}
-              >
-                {abas.map((a) => (
-                  <TabsTrigger
-                    key={a.id}
-                    value={a.id}
-                    className="h-[52px] rounded-lg text-[17px] font-extrabold text-muted-foreground data-active:bg-card data-active:text-foreground data-active:shadow-[0_1px_3px_rgba(0,0,0,.12)] dark:data-active:border-transparent dark:data-active:bg-card"
-                  >
-                    {a.rotulo}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
+              {abas.map((a) => (
+                <TabsTrigger
+                  key={a.id}
+                  value={a.id}
+                  className="h-[52px] rounded-lg text-[17px] font-extrabold text-muted-foreground data-active:bg-card data-active:text-foreground data-active:shadow-[0_1px_3px_rgba(0,0,0,.12)] dark:data-active:border-transparent dark:data-active:bg-card"
+                >
+                  {a.rotulo}
+                </TabsTrigger>
+              ))}
+            </TabsList>
 
-              <TabsContent
-                value={aba}
-                className="flex flex-col gap-4 text-[18px]"
-              >
-                <ConteudoAba
-                  aba={aba}
-                  uf={uf}
-                  dep={dep}
-                  consulta={atual}
-                  mapa={mapa.data}
-                  presOk={presOk}
-                  mapaUf={mapaUf ?? uf}
-                  onMapaUf={setMapaUf}
-                  gov1={gov1.data?.estado === 'ok' ? gov1.data.dados : null}
-                  onIr={ir}
-                />
-              </TabsContent>
-            </Tabs>
-          </main>
-        </div>
+            <TabsContent
+              value={aba}
+              className="flex flex-col gap-4 text-[18px]"
+            >
+              <ConteudoAba
+                aba={aba}
+                uf={uf}
+                dep={dep}
+                consulta={atual}
+                mapa={mapa.data}
+                presOk={presOk}
+                mapaUf={mapaUf ?? uf}
+                onMapaUf={setMapaUf}
+                gov1={gov1.data?.estado === 'ok' ? gov1.data.dados : null}
+                onIr={ir}
+              />
+            </TabsContent>
+          </Tabs>
+        </main>
       </>
     )
   }
@@ -309,8 +273,7 @@ function ErroGeral({
         Não conseguimos carregar os resultados
       </h1>
       <p className="text-[17px] text-pretty text-muted-foreground">
-        O servidor do TSE pode estar sobrecarregado. A página tenta de novo
-        sozinha a cada 30 segundos.
+        Verifique a internet e tente de novo.
       </p>
       <Button
         onClick={onTentar}
@@ -416,8 +379,7 @@ function ConteudoAba({
 
       {d?.estado === 'erro' && (
         <Cartao role="alert" className="text-[17px]">
-          Não foi possível carregar este cargo agora. Tentamos de novo a cada 30
-          segundos.
+          Não foi possível carregar este cargo agora.
         </Cartao>
       )}
 

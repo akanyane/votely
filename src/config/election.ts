@@ -25,12 +25,6 @@ export const ELEICAO = {
       liberacao: '2026-10-25T17:00:00-03:00',
     },
   },
-
-  /** Banner "A apuração começou" na colinha. */
-  bannerApuracao: true,
-
-  /** Intervalo de atualização no navegador. */
-  atualizacaoMs: 30_000,
 } as const
 
 export const turnoAtual = (turno: Turno = ELEICAO.turno) =>

@@ -14,7 +14,7 @@ export const Route = createFileRoute('/live_/classico')({
       {
         name: 'description',
         content:
-          'Acompanhe a apuração das Eleições 2026 em tempo real, com dados oficiais do TSE: presidente, governador, senado e deputados.',
+          'Resultados das Eleições 2026, com dados oficiais do TSE: presidente, governador, senado e deputados.',
       },
       {
         property: 'og:title',
