@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.0](https://github.com/akanyane/votely/compare/v1.5.0...v1.6.0) (2026-12-24)
+
+
+### Funcionalidades
+
+* **analise:** testa onde e em que urna os brancos e nulos mudaram ([846e305](https://github.com/akanyane/votely/commit/846e30520ae59c0abe32324a44625e51f48bc65d))
+* **analise:** testa onde e em que urna os brancos e nulos mudaram ([1e54616](https://github.com/akanyane/votely/commit/1e54616b8895f414e792a754fbc5a1e25472ee08))
+
 ## [1.5.0](https://github.com/akanyane/votely/compare/v1.4.0...v1.5.0) (2026-12-24)
 
 
