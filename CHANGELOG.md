@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.4.0](https://github.com/akanyane/votely/compare/v1.3.0...v1.4.0) (2026-12-24)
+
+
+### Funcionalidades
+
+* **analise:** confere os boletins de urna seção por seção ([e9737e1](https://github.com/akanyane/votely/commit/e9737e10c829e2280a10a8b9ca8d6bdec4256458))
+* **analise:** confere os boletins de urna seção por seção ([9a83600](https://github.com/akanyane/votely/commit/9a8360031d465911119e95e070c7ef054433e3bd))
+* **analise:** estima para onde foram os votos do 1º turno ([efe93a4](https://github.com/akanyane/votely/commit/efe93a41f0ccea74853a8ef8547006588004a026))
+* **analise:** estima para onde foram os votos do 1º turno ([58a478e](https://github.com/akanyane/votely/commit/58a478e2070771157b04113ded3bb7c07a3521da))
+* **analise:** reúne auditorias e contestações da eleição ([4caee7d](https://github.com/akanyane/votely/commit/4caee7db5ad3b685581479c32732a3d6bc47af36))
+* **analise:** reúne auditorias e contestações da eleição ([1907b0e](https://github.com/akanyane/votely/commit/1907b0e917a23e21173833170412904506fec403))
+
 ## [1.3.0](https://github.com/akanyane/votely/compare/v1.2.0...v1.3.0) (2026-12-24)
 
 
